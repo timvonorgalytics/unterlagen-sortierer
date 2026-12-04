@@ -2,6 +2,28 @@
 
 Alle nennenswerten Änderungen am Unterlagen-Sortierer werden hier festgehalten.
 
+## 1.9.0 – 2026-12-04
+
+Dritter Zwischenstand aus dem V2-Hackathon: neue Ablage-Struktur und
+zwei neue Wege für Citrix (Rückmeldung der Projektgruppe: Ordnerdialog
+öffnet, aber die Liste bleibt leer; Einzeldateien wählen ging).
+
+- **Neue Ablage-Struktur:** Die fertigen Kopien kommen je Person in
+  einen eigenen Ordner „Nachname, Vorname“ direkt im gewählten Ordner;
+  die unveränderten Originale wandern nach „Archiv\Nachname, Vorname“.
+  Das Protokoll liegt im gewählten Ordner (vorher: umbenannt\ und
+  verarbeitet\).
+- **Citrix: Hybrid-Ordnerwahl.** Sieht der Browser im gewählten Ordner
+  keine Dateien (Platzhalter-Dateien in geschützten Umgebungen), fragt
+  das Programm nach und holt die Dateiliste über die klassische
+  Ordnerwahl – gespeichert wird weiterhin direkt in den gewählten
+  Ordner, die Originale werden über den Dateinamen wiedergefunden und
+  archiviert.
+- **Neuer Knopf „Speicherordner wählen …“:** Wurden Dateien einzeln
+  gewählt, lässt sich damit nachträglich ein Zielordner festlegen –
+  der Download-Ordner ist nur noch der letzte Ausweg.
+- Hilfe, LIESMICH und IT-Hinweise entsprechend ergänzt.
+
 ## 1.8.0 – 2026-12-04
 
 Zweiter Zwischenstand aus dem V2-Hackathon mit der Projektgruppe.
