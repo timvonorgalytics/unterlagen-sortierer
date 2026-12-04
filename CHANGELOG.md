@@ -2,6 +2,33 @@
 
 Alle nennenswerten Änderungen am Unterlagen-Sortierer werden hier festgehalten.
 
+## 1.8.0 – 2026-12-04
+
+Zweiter Zwischenstand aus dem V2-Hackathon mit der Projektgruppe.
+
+- **KI-Knöpfe fürs Business GPT (Startset der Projektgruppe):** Die
+  Dokument-Vorschau hat eine eigene KI-Zeile mit „Prüfen“,
+  „Einfach erklären“ und „Daten herausziehen“ – jeder Knopf kopiert
+  seinen Auftrag samt dem Text des ganzen Dokuments in die
+  Zwischenablage, fertig zum Einfügen in den DSGVO-konformen
+  KI-Assistenten.
+- **Übersicht und Prüfung über alle Dokumente:** Neu in der
+  Werkzeugleiste kopieren „Übersicht (Tabelle)“ und „Alle prüfen“ den
+  Auftrag samt der Texte ALLER markierten Dokumente. Die KI-Antwort
+  kommt als Tab-getrennte Tabelle und lässt sich direkt in Excel
+  einfügen.
+- **Aufträge pflegbar:** Alle Wortlaute stehen in programm/regeln.js
+  (kiAuftraege, kiSammelAuftraege) und können von Key-Usern geändert
+  oder ergänzt werden.
+- **Sortieren und teilen überarbeitet:** Seitenkarten starten klein,
+  die Knöpfe − / + ändern die Größe in vier Stufen (wird gemerkt).
+  Beim Überfahren mit der Maus erscheint die Seite groß auf einer
+  eigenen Ebene über dem Fenster – lesbar, ohne dass etwas
+  abgeschnitten wird. Teilen- und Zusammenführen-Fenster haben eine
+  feste Größe.
+- **Vorschau-Fenster stabilisiert** (feste Höhe, Bild überlappt keine
+  Bedienelemente mehr).
+
 ## 1.7.0 – 2026-12-04
 
 Zwischenstand aus dem V2-Hackathon mit der Projektgruppe – als Testversion
