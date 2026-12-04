@@ -1,7 +1,7 @@
 """Teilen von Stapel-Scans (mehrere Dokumente in einer PDF) und Zusammenführen mehrerer Dateien."""
-import asyncio, io, zipfile, base64
+import asyncio, base64
 from playwright.async_api import async_playwright
-from _gemeinsam import APP, DOCS_DIR, Pruefer
+from _gemeinsam import APP, DOCS_DIR, Pruefer, speichere_downloads
 
 P = Pruefer("Teilen/Zusammenführen")
 PAGECOUNT = """async (b64) => { const d = await pdfjsLib.getDocument({ data: Uint8Array.from(atob(b64), c => c.charCodeAt(0)) }).promise;
@@ -70,19 +70,17 @@ async def main():
         P.check("Teil 2: Kontoauszug, 2 Seiten", rows[2]['t'] == "KTA" and rows[2]['pg'] == 2 and rows[2]['d'], rows[2])
         P.check("Namen erkannt", rows[1]['nn'] == "Mustermann Erika" and rows[2]['nn'] == "Mustermann Erika", rows)
 
-        # D) ZIP-Export: zwei neue PDFs mit je 2 Seiten + Protokoll mit Hinweis
-        async with pg.expect_download() as dl:
-            await pg.click("#apply")
-        z = zipfile.ZipFile(io.BytesIO(open(await (await dl.value).path(), "rb").read()))
-        names = z.namelist()
+        # D) Einzel-Downloads: zwei neue PDFs mit je 2 Seiten + Protokoll mit Hinweis
+        files = await speichere_downloads(pg)
+        names = list(files)
         P.check("2 Teile + Protokoll", len(names) == 3, names)
-        P.check("Antrag-PDF im ZIP", "Mustermann_Erika/Mustermann_Erika_Antrag.pdf" in names, names)
-        P.check("Kontoauszug-PDF im ZIP", "Mustermann_Erika/Mustermann_Erika_KTA.pdf" in names, names)
-        teil = z.read("Mustermann_Erika/Mustermann_Erika_Antrag.pdf")
+        P.check("Antrag-PDF gespeichert", "Mustermann_Erika_Antrag.pdf" in files, names)
+        P.check("Kontoauszug-PDF gespeichert", "Mustermann_Erika_KTA.pdf" in files, names)
+        teil = files["Mustermann_Erika_Antrag.pdf"]
         P.check("Gültige PDF-Datei", teil[:5] == b"%PDF-")
         n = await pg.evaluate(PAGECOUNT, base64.b64encode(teil).decode())
         P.check("Teil hat 2 Seiten", n == 2, n)
-        log = z.read([x for x in names if x.startswith("Protokoll")][0]).decode("utf-8-sig")
+        log = [v for k, v in files.items() if k.startswith("Protokoll")][0].decode("utf-8-sig")
         P.check("Hinweis im Protokoll", "Seiten 1–2" in log and "Seiten 4–5" in log and "Scan_0007_Stapel.pdf" in log, log)
 
         # E) Zusammenführen: PDF + Foto → eine PDF mit 2 Seiten
@@ -110,15 +108,13 @@ async def main():
         P.check("Originale abgewählt und gekennzeichnet", not m[0]['sel'] and not m[1]['sel'] and m[0]['mi'] == m[2]['n'] and m[1]['mi'] == m[2]['n'], m)
         P.check("Mischtypen → bitte prüfen", m[2]['sure'] is False, m[2])
         P.check("Zusammenführen danach gesperrt (nur 1 markiert)", await pg.evaluate("$('#merge').disabled"))
-        async with pg.expect_download() as dl:
-            await pg.click("#apply")
-        z2 = zipfile.ZipFile(io.BytesIO(open(await (await dl.value).path(), "rb").read()))
-        names2 = z2.namelist()
+        files2 = await speichere_downloads(pg)
+        names2 = list(files2)
         P.check("Nur Gesamt-PDF + Protokoll", len(names2) == 2, names2)
         pdf2 = [x for x in names2 if x.endswith(".pdf")][0]
-        n2 = await pg.evaluate(PAGECOUNT, base64.b64encode(z2.read(pdf2)).decode())
+        n2 = await pg.evaluate(PAGECOUNT, base64.b64encode(files2[pdf2]).decode())
         P.check("Gesamt-PDF hat 2 Seiten", n2 == 2, n2)
-        log2 = z2.read([x for x in names2 if x.startswith("Protokoll")][0]).decode("utf-8-sig")
+        log2 = [v for k, v in files2.items() if k.startswith("Protokoll")][0].decode("utf-8-sig")
         P.check("Zusammenführen im Protokoll", "Zusammengeführt aus" in log2)
 
         # F) Verwerfen entfernt eine neu erstellte Datei

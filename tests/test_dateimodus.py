@@ -1,7 +1,7 @@
-"""Erkennung (Typ + Name) ohne und mit Vorgabe sowie ZIP-Export – Programm direkt von der Festplatte (file://) geöffnet."""
-import asyncio, io, zipfile
+"""Erkennung (Typ + Name) ohne und mit Vorgabe sowie Einzel-Downloads – Programm direkt von der Festplatte (file://) geöffnet."""
+import asyncio
 from playwright.async_api import async_playwright
-from _gemeinsam import APP, DOCS, DOCS_DIR, Pruefer
+from _gemeinsam import APP, DOCS, DOCS_DIR, Pruefer, speichere_downloads
 
 TYP = {"Foto_Ausweis.jpg": "Ausweis", "Rentenanpassung_digital.pdf": "DRV", "Scan_0001.pdf": "Antrag",
        "Scan_0002.pdf": "KTA", "Scan_0003.pdf": "MV", "Scan_0004.pdf": "DRV",
@@ -34,9 +34,13 @@ async def main():
         P.check("Standard: Namens-Spalten versteckt", await pg.evaluate(
             "document.querySelector('#tablewrap').classList.contains('no-names') && getComputedStyle(document.querySelector('td.namecol')).display === 'none'"))
         P.check("Standard: Name fehlt bis zur Eingabe", await pg.evaluate("rowState(state.items[0])[0]") == "miss")
-        await pg.fill("#vNach", "Fallname"); await pg.fill("#vVor", "Erika")
+        await pg.fill("#vName", "Fallname, Erika")
         await pg.click("#vApply")
         P.check("Leisten-Name landet im Dateinamen", (await pg.evaluate("buildName(state.items[0])")).startswith("Fallname_Erika_"))
+        P.check("Ein Feld: „Nachname, Vorname“ wird getrennt", await pg.evaluate(
+            "splitPersonName('Mustermann, Erika').nach === 'Mustermann' && splitPersonName('Mustermann, Erika').vor === 'Erika'"))
+        P.check("Ohne Komma gilt alles als Nachname", await pg.evaluate(
+            "splitPersonName('Meier').nach === 'Meier' && splitPersonName('Meier').vor === ''"))
         # A) mit eingeschalteter Erkennung: ohne Vorgabe
         for r in await run(pg):
             P.check(f"Typ {r['d']}", r['t'] == TYP[r['d']], f"→ {r['t']}")
@@ -44,7 +48,7 @@ async def main():
         P.check("Dateiname Antrag", any(r['neu'] == "Mustermann_Erika_Antrag.pdf" for r in await pg.evaluate(
             "state.items.map(i=>({neu:buildName(i)}))")))
         # B) Namensfeld oben wirkt erst per Knopf und nur auf markierte Zeilen
-        await pg.fill("#vNach", "Beispiel"); await pg.fill("#vVor", "Bea")
+        await pg.fill("#vName", "Beispiel, Bea")
         P.check("Tippen allein ändert keine Zeile", await pg.evaluate("!state.items.some(i => i.nachname === 'Beispiel')"))
         await pg.evaluate("state.items.forEach(i => { i.selected = /0008/.test(i.name); renderRow(i); }); updateActions()")
         await pg.click("#vApply")
@@ -68,25 +72,22 @@ async def main():
         await pg.click("tbody tr:nth-child(6) input[type=checkbox]", modifiers=["Shift"])
         P.check("Shift-Klick markiert die Reihe", await pg.evaluate("state.items.filter(i => i.selected).length") == 5)
         P.check("Werkzeugleiste zählt mit", "5 Dateien markiert" in await pg.inner_text("#tbinfo"))
-        # C) manuelle Korrektur + ZIP (frischer Lauf ohne Namensfeld)
+        # C) manuelle Korrektur + Einzel-Downloads (kein ZIP mehr – frischer Lauf ohne Namensfeld)
         rows = await run(pg)
         await pg.fill("tbody tr:nth-child(10) input.name >> nth=0", "Mustermann")
         await pg.fill("tbody tr:nth-child(10) input.name >> nth=1", "Erika")
         await pg.select_option("tbody tr:nth-child(10) select", "KTA")
         P.check("Manuell korrigiert = sicher", await pg.evaluate("rowState(state.items[9])[0]") == "ok")
         await pg.click("tbody tr:nth-child(1) input[type=checkbox]")
-        async with pg.expect_download() as dl:
-            await pg.click("#apply")
-        z = zipfile.ZipFile(io.BytesIO(open(await (await dl.value).path(), "rb").read()))
-        names = z.namelist()
-        P.check("ZIP gültig", z.testzip() is None)
-        P.check("9 Dateien + Protokoll", len(names) == 10, names)
+        files = await speichere_downloads(pg)
+        names = list(files)
+        P.check("9 Dateien + Protokoll als Einzel-Downloads", len(names) == 10, names)
         P.check("Abgewählte Datei fehlt", not any("Ausweis" in n for n in names))
-        P.check("Pfade je Person", "Mustermann_Erika/Mustermann_Erika_KTA.pdf" in names
-                and any(n.startswith("Mustermann_Hans/") for n in names), names)
-        P.check("Doppelte Namen nummeriert", "Mustermann_Erika/Mustermann_Erika_KTA_2.pdf" in names, names)
-        P.check("Inhalt unverändert", z.read("Mustermann_Erika/Mustermann_Erika_Antrag.pdf") == (DOCS_DIR / "Scan_0001.pdf").read_bytes())
-        log = z.read([n for n in names if n.startswith("Protokoll")][0]).decode("utf-8-sig")
+        P.check("Person steht im Dateinamen", "Mustermann_Erika_KTA.pdf" in files
+                and any(n.startswith("Mustermann_Hans_") for n in names), names)
+        P.check("Doppelte Namen nummeriert", "Mustermann_Erika_KTA_2.pdf" in files, names)
+        P.check("Inhalt unverändert", files["Mustermann_Erika_Antrag.pdf"] == (DOCS_DIR / "Scan_0001.pdf").read_bytes())
+        log = [v for k, v in files.items() if k.startswith("Protokoll")][0].decode("utf-8-sig")
         P.check("Protokoll lesbar", "Originalname" in log and "Scan_0001.pdf" in log)
         # Schalter: Namenserkennung je Kunde abschaltbar (regeln.js → namenErkennen: false)
         await pg.evaluate("R.namenErkennen = false; state.items[1].manual = {}; analyse(state.items[1])")

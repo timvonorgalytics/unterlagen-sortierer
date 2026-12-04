@@ -1,8 +1,8 @@
-"""Mehrere Kunden in einem Durchlauf: Unterordner je Person (Ordner + ZIP) und
-„Neue Dateien einlesen“ (erledigte Zeilen verschwinden, nur neue Dateien kommen dazu)."""
-import asyncio, io, zipfile, subprocess, os, time
+"""Mehrere Kunden in einem Durchlauf: Unterordner je Person (Ordner) bzw. Einzel-Downloads (Dateimodus)
+und „Neue Dateien einlesen“ (erledigte Zeilen verschwinden, nur neue Dateien kommen dazu)."""
+import asyncio, subprocess, os, time
 from playwright.async_api import async_playwright
-from _gemeinsam import ROOT, DOCS_DIR, Pruefer
+from _gemeinsam import ROOT, DOCS_DIR, Pruefer, speichere_downloads
 
 P = Pruefer("Mehrkunden")
 PORT = 8766
@@ -76,19 +76,17 @@ async def main():
                 return await (await (await u.getFileHandle(n.split('/')[1])).getFile()).text(); }""", logs[-1])
             P.check("Hinweis im Protokoll", "Per Drag & Drop hinzugefügt" in logtxt)
 
-            # C) Dateimodus (ZIP): Unterordner je Person als Pfade im ZIP (Standard)
+            # C) Dateimodus: Einzel-Downloads, Person steht im Dateinamen
             await pg.goto(APP_FILE)
             await pg.evaluate("R.namenErkennen = true")
             await pg.set_input_files("#filepick", [str(DOCS_DIR / "Scan_0002.pdf"), str(DOCS_DIR / "Scan_0004.pdf")])
             await pg.wait_for_function("state.items.length === 2 && !state.busy", timeout=240000)
-            async with pg.expect_download() as dl:
-                await pg.click("#apply")
-            z = zipfile.ZipFile(io.BytesIO(open(await (await dl.value).path(), "rb").read()))
-            names = z.namelist()
-            P.check("ZIP mit Personen-Pfaden", "Mustermann_Erika/Mustermann_Erika_KTA.pdf" in names
-                    and "Mustermann_Hans/Mustermann_Hans_DRV.pdf" in names, names)
-            log = z.read([x for x in names if x.startswith("Protokoll")][0]).decode("utf-8-sig")
-            P.check("Pfad im Protokoll", "Mustermann_Erika/Mustermann_Erika_KTA.pdf" in log)
+            files = await speichere_downloads(pg)
+            names = list(files)
+            P.check("Einzel-Downloads je Person benannt", "Mustermann_Erika_KTA.pdf" in files
+                    and "Mustermann_Hans_DRV.pdf" in files, names)
+            log = [v for k, v in files.items() if k.startswith("Protokoll")][0].decode("utf-8-sig")
+            P.check("Neuer Name im Protokoll", "Mustermann_Erika_KTA.pdf" in log)
             P.check("Keine JS-Fehler", not errs, errs[:3])
             await b.close()
     finally:

@@ -221,7 +221,7 @@ details pre {
 }
 .toolbar input[type=text] {
   border: 1px solid var(--line); background: var(--sheet); border-radius: 3px;
-  padding: 6px 10px; width: 150px; min-width: 0;
+  padding: 6px 10px; width: 230px; min-width: 0;
 }
 .toolbar input[type=text]:hover { border-color: var(--muted); }
 .tbinfo { font-size: 13.5px; font-weight: 600; min-width: 88px; }
@@ -354,7 +354,10 @@ dialog.help { width: min(760px, 94vw); }
   <div>
     <span class="label">Unterlagen</span>
     <button class="btn primary big" id="pick">Ordner wählen</button>
+    <button class="btn" id="pickfiles" title="Einzelne PDF-, JPG- oder PNG-Dateien auswählen">Einzelne Dateien</button>
     <input type="file" id="filepick" multiple accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" class="hidden">
+    <!-- Ersatzweg für geschützte Umgebungen (z. B. Citrix): klassische Ordnerwahl ohne direkten Ordnerzugriff -->
+    <input type="file" id="dirpick" webkitdirectory class="hidden">
     <div class="folder" id="folder"></div>
     <button class="btn" id="rescan" style="margin-top:8px" hidden>Neue Dateien einlesen</button>
   </div>
@@ -384,8 +387,9 @@ dialog.help { width: min(760px, 94vw); }
 <div class="toolbar hidden" id="toolbar">
   <label class="onlycheck"><input type="checkbox" id="tball" checked aria-label="Alle Zeilen markieren"> Alle</label>
   <span class="tbinfo" id="tbinfo"></span>
-  <input type="text" id="vNach" placeholder="Nachname" autocomplete="off" aria-label="Nachname für markierte Dateien">
-  <input type="text" id="vVor" placeholder="Vorname" autocomplete="off" aria-label="Vorname für markierte Dateien">
+  <input type="text" id="vName" placeholder="Nachname, Vorname" autocomplete="off"
+    aria-label="Name für markierte Dateien im Format Nachname, Vorname"
+    title="Format wie im Fachverfahren: Nachname, Vorname – einfach dort kopieren und hier einfügen">
   <button class="btn" id="vApply" disabled
     title="Erst der Klick trägt den Namen in alle markierten Zeilen ein – vorhandene Namen werden nur nach Rückfrage geändert">In markierte Zeilen eintragen</button>
   <span class="tbsep" aria-hidden="true"></span>
@@ -471,12 +475,14 @@ dialog.help { width: min(760px, 94vw); }
         (<span class="state ok">Sicher</span> ist eindeutig, <span class="state check">Bitte prüfen</span> kurz ansehen).
         Ein Klick aufs Vorschaubild öffnet die Vorschau: Pfeiltasten ←/→ blättern die Seiten, ↑/↓ wechseln das Dokument.</li>
       <li><strong>Namen eintragen.</strong> Zeilen ankreuzen (Shift-Klick markiert eine ganze Reihe),
-        oben den geprüften Fallnamen eintippen und auf „In markierte Zeilen eintragen“ klicken.
+        oben den geprüften Fallnamen als „Nachname, Vorname“ einfügen – genau so, wie er aus dem
+        Fachverfahren kopiert wird – und auf „In markierte Zeilen eintragen“ klicken.
         So lassen sich nacheinander mehrere Personen benennen, ohne zu scrollen.</li>
       <li><strong>Unten rechts speichern.</strong> Die umbenannten Kopien kommen je Person in einen
         Unterordner von „umbenannt“ (fertig für die eAkte), die Originale wandern unverändert nach
         „verarbeitet“ – der Scan-Ordner zeigt immer nur die offene Arbeit, auch nach einem Neustart.
-        Ein Protokoll (CSV, mit Excel lesbar) liegt jedes Mal bei.</li>
+        Ohne direkten Ordnerzugriff (z.&nbsp;B. in geschützten Umgebungen) landen die fertigen Dateien
+        einzeln im Download-Ordner. Ein Protokoll (CSV, mit Excel lesbar) liegt jedes Mal bei.</li>
     </ol>
     <h3>Gut zu wissen</h3>
     <ul class="knows">
@@ -851,8 +857,16 @@ function findName(text) {
 }
 /* Namensfeld oben: Erst der Klick trägt den Namen in alle MARKIERTEN Zeilen ein.
    Vorhandene (erkannte oder von Hand gesetzte) Namen werden nur nach Rückfrage geändert. */
+/* Ein Eingabefeld im Format „Nachname, Vorname“ (wie aus dem Fachverfahren kopiert).
+   Ohne Komma gilt alles als Nachname. */
+function splitPersonName(v) {
+  const t = String(v || "").trim();
+  const i = t.indexOf(",");
+  if (i < 0) return { nach: t, vor: "" };
+  return { nach: t.slice(0, i).trim(), vor: t.slice(i + 1).trim() };
+}
 function applyNameToSelected() {
-  const vN = $("#vNach").value.trim(), vV = $("#vVor").value.trim();
+  const { nach: vN, vor: vV } = splitPersonName($("#vName").value);
   if (!vN || state.busy) return;
   const sel = state.items.filter((i) => i.selected && i.status === "done");
   if (!sel.length) { setStatus("Keine markierten Zeilen – bitte zuerst Dateien ankreuzen."); return; }
@@ -896,19 +910,26 @@ function buildName(item) {
 const EXT = /\.(pdf|jpe?g|png)$/i;
 async function pickFolder() {
   if (state.busy) return;
-  if (!FS) { $("#filepick").click(); return; }
+  if (!FS) { $("#dirpick").click(); return; }
   let dir;
   try { dir = await window.showDirectoryPicker({ id: "unterlagen", mode: "readwrite" }); }
   catch (e) {
     if (e && e.name === "AbortError") return;
-    setStatus("Der Ordner konnte nicht geöffnet werden. Sie können stattdessen einzelne Dateien auswählen.", undefined, true);
-    $("#filepick").click(); return;
+    // In geschützten Umgebungen (z. B. Citrix) ist der direkte Ordnerzugriff oft gesperrt.
+    setStatus("Der direkte Ordnerzugriff ist in dieser Umgebung gesperrt – es öffnet sich der Ersatzweg. Die fertigen Dateien werden dann im Download-Ordner gespeichert.", undefined, true);
+    $("#dirpick").click(); return;
   }
   await useDirectory(dir);
 }
 async function useDirectory(dir) {
   const items = [];
-  for await (const [name, h] of dir.entries()) if (h.kind === "file" && EXT.test(name) && !name.startsWith("~$")) items.push({ name, handle: h });
+  try {
+    for await (const [name, h] of dir.entries()) if (h.kind === "file" && EXT.test(name) && !name.startsWith("~$")) items.push({ name, handle: h });
+  } catch (e) {
+    // Lesen gescheitert (z. B. gesperrtes Netz-/Citrix-Laufwerk): sichtbar machen statt still scheitern
+    setStatus(`Der Ordner „${dir.name}“ konnte nicht gelesen werden – es öffnet sich der Ersatzweg zur Ordnerwahl.`, undefined, true);
+    $("#dirpick").click(); return;
+  }
   state.dir = dir; state.done = new Set();
   $("#folder").innerHTML = ""; const f = document.createElement("span"); f.innerHTML = "Ordner: <strong></strong>"; f.querySelector("strong").textContent = dir.name; $("#folder").appendChild(f);
   start(items);
@@ -922,10 +943,16 @@ async function rescanFolder() {
   const cleaned = before !== state.items.length;
   const have = new Set(state.items.map((i) => (i.originalName || i.name).toLowerCase()));
   const fresh = [];
-  for await (const [name, h] of state.dir.entries())
-    if (h.kind === "file" && EXT.test(name) && !name.startsWith("~$") &&
-        !state.done.has(name.toLowerCase()) && !have.has(name.toLowerCase()))
-      fresh.push({ name, handle: h });
+  try {
+    for await (const [name, h] of state.dir.entries())
+      if (h.kind === "file" && EXT.test(name) && !name.startsWith("~$") &&
+          !state.done.has(name.toLowerCase()) && !have.has(name.toLowerCase()))
+        fresh.push({ name, handle: h });
+  } catch (e) {
+    render();
+    setStatus("Der Ordner konnte nicht erneut gelesen werden – bitte den Ordner noch einmal wählen.", undefined, true);
+    return;
+  }
   if (!fresh.length) {
     render();
     setStatus(cleaned ? "Erledigte Zeilen ausgeblendet. Keine neuen Dateien im Ordner." : "Keine neuen Dateien im Ordner.");
@@ -1675,7 +1702,7 @@ function closePreview() {
 /* ---------- Erkennungsregeln anzeigen (nur Ansicht) ---------- */
 function openRules() {
   const body = $("#rulesbody"); body.innerHTML = "";
-  for (const t of R.dokumenttypen) {
+  for (const t of [...R.dokumenttypen].sort((a, b) => a.name.localeCompare(b.name, "de"))) {
     const d = document.createElement("div"); d.className = "rule";
     const h = document.createElement("span"); h.className = "tabname"; h.style.setProperty("--h", hue(t.name)); h.textContent = t.name;
     d.appendChild(h);
@@ -1758,7 +1785,7 @@ function renderRow(it) {
   if (ready || it.status === "applied") {
     const tab = document.createElement("span"); tab.className = "tab"; tab.style.setProperty("--h", hue(it.type));
     const sel = document.createElement("select"); sel.setAttribute("aria-label", "Dokumenttyp");
-    for (const t of [...TYPES, UNKNOWN]) { const o = document.createElement("option"); o.textContent = t; if (t === it.type) o.selected = true; sel.appendChild(o); }
+    for (const t of [...[...TYPES].sort((a, b) => a.localeCompare(b, "de")), UNKNOWN]) { const o = document.createElement("option"); o.textContent = t; if (t === it.type) o.selected = true; sel.appendChild(o); }
     sel.disabled = it.status === "applied";
     sel.onchange = () => { it.type = sel.value; it.manual.type = true; renderRow(it); updateActions(); };
     tab.appendChild(sel); c4.appendChild(tab);
@@ -1819,9 +1846,9 @@ function updateActions() {
   if (check) t += `, davon <b>${check}</b> zu prüfen`;
   if (applied) t += `. <b>${applied}</b> bereits erledigt`;
   $("#summary").innerHTML = t + ".";
-  $("#apply").textContent = !state.dir ? "Als ZIP-Datei speichern" : "Umbenannte Kopien speichern";
+  $("#apply").textContent = !state.dir ? "In den Download-Ordner speichern" : "Umbenannte Kopien speichern";
   $("#apply").disabled = state.busy || sel.length === 0;
-  $("#vApply").disabled = state.busy || !$("#vNach").value.trim() || !sel.length;
+  $("#vApply").disabled = state.busy || !splitPersonName($("#vName").value).nach || !sel.length;
   $("#merge").disabled = state.busy || sel.length < 2 || !window.PDFLib;
   $("#merge").textContent = sel.length >= 2 ? `${sel.length} Dateien zusammenführen …` : "Zusammenführen …";
   $("#tbinfo").textContent = `${sel.length} ${sel.length === 1 ? "Datei" : "Dateien"} markiert`;
@@ -1906,7 +1933,7 @@ async function apply() {
   const log = [csvLine(["Zeitpunkt", "Originalname", "Neuer Name", "Dokumenttyp", "Nachname", "Vorname", "Typ erkannt", "Name-Quelle", "Hinweis"])];
   const now = new Date().toLocaleString("de-DE");
   try {
-    if (!state.dir) await applyZip(sel, log, now);
+    if (!state.dir) await applyDownload(sel, log, now);
     else await applyFolder(sel, log, now);
   } catch (e) {
     console.error(e); setStatus("Fehler beim Speichern: " + (e && e.message || e), undefined, true);
@@ -2009,49 +2036,32 @@ async function applyFolder(sel, log, now) {
   setStatus(`${ok} ${ok === 1 ? "Datei" : "Dateien"} im Unterordner „umbenannt“ gespeichert${fail ? `, ${fail} fehlgeschlagen` : ""}. Ein Protokoll liegt im selben Ordner.`, undefined, fail > 0);
 }
 
-/* ZIP ohne Kompression, wenn kein Ordnerzugriff möglich ist */
-const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
-function crc32(b) { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
-function makeZip(files) {
-  const enc = new TextEncoder(), parts = [], central = []; let offset = 0;
-  const d = new Date(), dt = ((d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1)), dd = (((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate());
-  for (const f of files) {
-    const name = enc.encode(f.name), data = f.data, crc = crc32(data);
-    const h = new DataView(new ArrayBuffer(30));
-    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true);
-    h.setUint16(10, dt, true); h.setUint16(12, dd, true); h.setUint32(14, crc, true); h.setUint32(18, data.length, true); h.setUint32(22, data.length, true);
-    h.setUint16(26, name.length, true); h.setUint16(28, 0, true);
-    parts.push(new Uint8Array(h.buffer), name, data);
-    const c = new DataView(new ArrayBuffer(46));
-    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(10, 0, true);
-    c.setUint16(12, dt, true); c.setUint16(14, dd, true); c.setUint32(16, crc, true); c.setUint32(20, data.length, true); c.setUint32(24, data.length, true);
-    c.setUint16(28, name.length, true); c.setUint32(42, offset, true);
-    central.push(new Uint8Array(c.buffer), name);
-    offset += 30 + name.length + data.length;
-  }
-  const size = central.reduce((s, p) => s + p.length, 0);
-  const e = new DataView(new ArrayBuffer(22));
-  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, size, true); e.setUint32(16, offset, true);
-  return new Blob([...parts, ...central, new Uint8Array(e.buffer)], { type: "application/zip" });
+/* Ohne Ordnerzugriff: jede fertige Datei einzeln in den Download-Ordner speichern –
+   nichts muss entpackt werden, die Dateien sind sofort bereit für die eAkte. */
+function mimeFor(name) {
+  return /\.pdf$/i.test(name) ? "application/pdf" : /\.png$/i.test(name) ? "image/png" : "image/jpeg";
 }
-async function applyZip(sel, log, now) {
-  const taken = new Map(), files = [];
-  const takenFor = (k) => { if (!taken.has(k)) taken.set(k, new Set()); return taken.get(k); };
-  for (const it of sel) {
-    // je Person ein Unterordner – fester Standard, auch als Pfade in der ZIP
-    const sub = (clean(it.nachname) || "Unbekannt") + (clean(it.vorname) ? "_" + clean(it.vorname) : "");
-    const newName = uniqueName(buildName(it), takenFor(sub));
-    const rel = sub + "/" + newName;
-    const turned = await outputData(it);   // Drehungen/Eingangsstempel in die Kopie schreiben
-    files.push({ name: rel, data: turned ? turned.data : (it.data || new Uint8Array(await it.file.arrayBuffer())) });
-    const hint = [it.partInfo || "", turned ? turned.hinweis : ""].filter(Boolean).join(" · ");
-    log.push(csvLine([now, it.name, rel, it.type, it.nachname, it.vorname, it.manual.type ? "von Hand" : it.typeSure ? "sicher" : "unsicher", (it.manual.nachname || it.manual.vorname) ? "von Hand" : it.nameSrc, hint]));
-    it.originalName = it.name; it.name = newName; it.status = "applied"; it.appliedText = "In ZIP-Datei → " + sub; renderRow(it);
-  }
-  files.push({ name: `Protokoll_${stamp()}.csv`, data: new TextEncoder().encode("\ufeff" + log.join("\r\n") + "\r\n") });
-  const a = document.createElement("a"); a.href = URL.createObjectURL(makeZip(files)); a.download = `Unterlagen_umbenannt_${stamp()}.zip`;
+function downloadBlob(name, blob) {
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
   document.body.appendChild(a); a.click(); a.remove();
-  setStatus(`${sel.length} Dateien in die ZIP-Datei gepackt. Sie liegt in Ihrem Download-Ordner.`);
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+}
+async function applyDownload(sel, log, now) {
+  const taken = new Set();
+  let i = 0;
+  for (const it of sel) {
+    const newName = uniqueName(buildName(it), taken);
+    const turned = await outputData(it);   // Drehungen/Eingangsstempel in die Kopie schreiben
+    const data = turned ? turned.data : (it.data || new Uint8Array(await it.file.arrayBuffer()));
+    downloadBlob(newName, new Blob([data], { type: mimeFor(newName) }));
+    // kleine Pause, damit der Browser keine Downloads verwirft
+    if (++i < sel.length) await new Promise((r) => setTimeout(r, 300));
+    const hint = [it.partInfo || "", turned ? turned.hinweis : ""].filter(Boolean).join(" · ");
+    log.push(csvLine([now, it.name, newName, it.type, it.nachname, it.vorname, it.manual.type ? "von Hand" : it.typeSure ? "sicher" : "unsicher", (it.manual.nachname || it.manual.vorname) ? "von Hand" : it.nameSrc, hint]));
+    it.originalName = it.name; it.name = newName; it.status = "applied"; it.appliedText = "Im Download-Ordner"; renderRow(it);
+  }
+  downloadBlob(`Protokoll_${stamp()}.csv`, new Blob(["\ufeff" + log.join("\r\n") + "\r\n"], { type: "text/csv" }));
+  setStatus(`${sel.length} Dateien im Download-Ordner gespeichert. Fragt der Browser, ob mehrere Dateien heruntergeladen werden dürfen, bitte zulassen.`);
 }
 
 /* ---------- Start ---------- */
@@ -2087,8 +2097,8 @@ function init() {
     setStatus("Programmdateien fehlen. Bitte den Ordner „programm“ vollständig entpacken.", undefined, true); $("#pick").disabled = true; return;
   }
   if (!FS) {
-    $("#pick").textContent = "Dateien wählen";
-    setStatus("Hinweis: Dieser Browser kann Ordner nicht direkt bearbeiten – die umbenannten Dateien werden als ZIP-Datei gespeichert. Mit Microsoft Edge oder Google Chrome arbeitet das Programm direkt im Ordner.");
+    // Ordnerwahl geht trotzdem (Ersatzweg): nur das Speichern läuft dann über den Download-Ordner
+    setStatus("Hinweis: Dieser Browser kann Ordner nicht direkt bearbeiten – die umbenannten Dateien werden im Download-Ordner gespeichert.");
   }
   $("#tablewrap").classList.toggle("no-names", R.namenErkennen === false);
   $("#muster").value = store.get("muster", R.dateiname || "{Nachname}_{Vorname}_{Dokumenttyp}");
@@ -2099,14 +2109,26 @@ function init() {
     $("#chips").appendChild(b);
   }
   $("#pick").onclick = pickFolder;
+  $("#pickfiles").onclick = () => $("#filepick").click();
   $("#filepick").onchange = (e) => { if (e.target.files.length) pickFiles(e.target.files); e.target.value = ""; };
+  $("#dirpick").onchange = (e) => {
+    // Ersatzweg-Ordnerwahl: nur die Dateien der obersten Ebene, wie im direkten Ordnermodus
+    const all = [...e.target.files]; e.target.value = "";
+    if (!all.length) return;
+    const root = (all[0].webkitRelativePath || "").split("/")[0] || "Ordner";
+    const top = all.filter((f) => EXT.test(f.name) && (f.webkitRelativePath || "").split("/").length === 2);
+    if (!top.length) { setStatus(`Im Ordner „${root}“ liegen keine PDF-, JPG- oder PNG-Dateien (Unterordner werden nicht einbezogen).`, undefined, true); return; }
+    const hadDir = !!state.dir;
+    pickFiles(top);
+    if (!hadDir) $("#folder").textContent = `Ordner „${root}“ – ${top.length} Dateien (Ersatzweg: Ergebnisse kommen in den Download-Ordner)`;
+  };
   $("#muster").oninput = () => { store.set("muster", $("#muster").value); state.items.forEach(updatePreview); };
   $("#rescan").onclick = rescanFolder;
   $("#help").onclick = () => $("#helpdlg").showModal();
   $("#helpclose").onclick = () => $("#helpdlg").close();
   $("#rules").onclick = openRules;
   $("#rulesclose").onclick = () => $("#rulesdlg").close();
-  $("#vNach").oninput = updateActions; $("#vVor").oninput = updateActions;
+  $("#vName").oninput = updateActions;
   $("#vApply").onclick = applyNameToSelected;
   const heute = new Date(), p2 = (n) => String(n).padStart(2, "0");
   $("#eingang").value = `${heute.getFullYear()}-${p2(heute.getMonth() + 1)}-${p2(heute.getDate())}`;

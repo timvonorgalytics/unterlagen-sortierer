@@ -49,7 +49,14 @@ VERSION            Versionsnummer für das Release-ZIP
 `pickFolder()`/`pickFiles()` → `start()` (parallel, Anzahl = halbe Kerne, max. 3) → `readText()`
 (PDF: Textebene per pdf.js, sonst Seite rendern → Tesseract; Bilder → Tesseract) → `analyse()`
 = `classify()` + `findName()` + `findDate()` → Tabelle → `backgroundScan()` → `apply()` →
-`applyFolder()` (Ordnerzugriff) oder `applyZip()` (Ersatz ohne Ordnerzugriff, eigener ZIP-Schreiber).
+`applyFolder()` (Ordnerzugriff) oder `applyDownload()` (Ersatz ohne Ordnerzugriff: jede Datei
+EINZELN in den Download-Ordner, kein ZIP mehr – Tims Vorgabe vom Hackathon 04.12.2026).
+Ordnerwahl-Ersatzweg: `#dirpick` (webkitdirectory, oberste Ebene) fängt gesperrten
+`showDirectoryPicker` (z. B. Citrix-Richtlinien) UND Browser ohne FS-API ab; `useDirectory()`/
+`rescanFolder()` melden Lesefehler sichtbar statt still zu scheitern. `#pickfiles` öffnet immer
+die Einzeldatei-Auswahl. Namensfeld der Werkzeugleiste ist EIN Feld `#vName` im Format
+„Nachname, Vorname“ (`splitPersonName()`; ohne Komma = alles Nachname) – fürs Kopieren aus dem
+Fachverfahren. Typ-Dropdowns und Regeln-Ansicht sind alphabetisch sortiert (localeCompare "de").
 
 - **Seiten-Lesen (automatische Regel, KEINE Einstellung):** `readText()` liest im ersten Durchgang
   höchstens 2 Seiten per OCR (Textseiten digitaler PDFs kosten fast nichts → alle, Kappe 40; leere
@@ -166,12 +173,12 @@ VERSION            Versionsnummer für das Release-ZIP
   `verarbeitet/` (`originalWegraeumen`, auch von den normalen Kopien genutzt) und gilt als
   erledigt. Wurde ein Teil verworfen (`kinder.length !== splitInto`), bleibt es liegen; externe
   Quellen (kein `it.handle`) werden NIE angefasst.
-- **Speichern (EIN fester Weg, keine Modi):** Kopien nach `umbenannt/<Nachname_Vorname>/…` (auch als
-  Pfade in der ZIP – je Person ein Ordner fürs Ziehen in die eAkte), Originale unverändert nach
-  `verarbeitet/`. Nie überschreiben (`uniqueName` hängt `_2` an, je Zielordner eigene Namensliste),
-  Fremddateien unberührt, immer `Protokoll_<Zeit>.csv` in `umbenannt/` (UTF-8 mit BOM, Semikolon →
-  Excel-tauglich; Spalte „Neuer Name“ enthält den Unterordner-Pfad). Die ZIP ist NUR der Notweg ohne
-  Ordnerzugriff.
+- **Speichern (EIN fester Weg, keine Modi):** Kopien nach `umbenannt/<Nachname_Vorname>/…`
+  (je Person ein Ordner fürs Ziehen in die eAkte), Originale unverändert nach `verarbeitet/`.
+  Nie überschreiben (`uniqueName` hängt `_2` an, je Zielordner eigene Namensliste), Fremddateien
+  unberührt, immer `Protokoll_<Zeit>.csv` in `umbenannt/` (UTF-8 mit BOM, Semikolon →
+  Excel-tauglich). Ohne Ordnerzugriff: `applyDownload()` – Einzel-Downloads mit 300 ms Abstand,
+  Person steht im Dateinamen, Protokoll als eigener Download. KEIN ZIP (Tims Vorgabe).
 - **Mehrkunden/Dauerbetrieb:** Ohne Vorgabe wird der Name je Dokument erkannt → mehrere Personen in
   einem Durchlauf. „Neue Dateien einlesen“ (`rescanFolder()`): entfernt erledigte (applied) Zeilen,
   liest nur Dateien nach, die weder in der Liste noch in `state.done` stehen. `start(items, append)`
@@ -218,8 +225,9 @@ VERSION            Versionsnummer für das Release-ZIP
   `errorHandler` beibehalten, damit eine klare Fehlermeldung kommt.
 - **OCR liefert Leerzeilen** zwischen Anrede und Name → Muster müssen `\s*` über Zeilenumbrüche erlauben.
 - **.bat-Dateien:** nur ASCII (keine Umlaute), CRLF-Zeilenenden, sonst funktionieren Sprungmarken nicht.
-- **Edge-Gruppenrichtlinien** können den Ordnerzugriff sperren. Dann fällt das Programm automatisch auf
-  Dateiauswahl + ZIP-Download zurück. Diesen Ersatzweg nicht entfernen.
+- **Edge-Gruppenrichtlinien/Citrix** können den Ordnerzugriff sperren. Dann fällt das Programm
+  automatisch auf den Ersatzweg zurück: `#dirpick` (klassische Ordnerwahl) + Einzel-Downloads.
+  Diesen Ersatzweg nicht entfernen; Lesefehler immer sichtbar melden (nie still scheitern).
 - **SVG-Logo aus marke.js** wird per DOMParser eingefügt, `<script>`/`foreignObject` werden entfernt.
 
 ## Testen
@@ -233,7 +241,7 @@ python3 tests/test_dateimodus.py                             # einzelner Test
 
 | Test | Prüft |
 | --- | --- |
-| test_dateimodus.py | Typ + Name aller Testunterlagen; Namensfeld wirkt erst per Knopf und nur auf markierte Zeilen (Überschreiben nur nach Rückfrage); manuelle Korrektur; ZIP-Export |
+| test_dateimodus.py | Typ + Name aller Testunterlagen; EIN Namensfeld „Nachname, Vorname“ (splitPersonName), wirkt erst per Knopf und nur auf markierte Zeilen (Überschreiben nur nach Rückfrage); manuelle Korrektur; Einzel-Downloads |
 | test_namen.py | findName direkt auf Textproben (zwei Vornamen, Formular-Tabellen, beschriftete Felder, Absender, Anrede) |
 | test_regeln.py | classify auf Textproben (neue Praxis-Typen + Regressionen), Drag & Drop, Filter, Regeln-Dialog |
 | test_teilen.py | Stapel-Scan: Mehrtyp-Hinweis, Trennvorschlag, leere Seite erkannt/weggelassen, Trennstelle von Hand, Teilen, ZIP + Protokoll-Hinweis; Zusammenführen PDF+JPG, Verwerfen |

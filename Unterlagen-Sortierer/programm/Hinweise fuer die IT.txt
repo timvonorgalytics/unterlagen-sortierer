@@ -28,7 +28,10 @@ DATENSCHUTZ
 GRUPPENRICHTLINIEN (Edge)
   Wird der Ordnerzugriff per Richtlinie blockiert
   (DefaultFileSystemReadGuardSetting / DefaultFileSystemWriteGuardSetting
-  = 2), schaltet das Programm auf Dateiauswahl + ZIP-Download um.
+  = 2), schaltet das Programm auf den Ersatzweg um: klassische
+  Ordnerwahl, Ergebnisse als einzelne Downloads (ggf.
+  "Mehrere Dateien herunterladen" zulassen bzw. per
+  AutomaticDownloadsAllowedForUrls freigeben).
   Für den direkten Ordnerzugriff file:///* in
   FileSystemReadAskForUrls und FileSystemWriteAskForUrls erlauben.
 

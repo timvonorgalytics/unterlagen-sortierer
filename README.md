@@ -43,8 +43,9 @@ direkt per Drag & Drop in die eAkte ziehen, wo der Dateiname sofort sagt, was dr
    liegen in `programm/Beispiel-Scans/`.
 
 Keine Installation, keine Adminrechte, kein Internet nötig, keine Einstellungen.
-Vollen Funktionsumfang (direkt im Ordner arbeiten) bieten Edge und Chrome; andere
-Browser speichern das Ergebnis als ZIP-Datei.
+Vollen Funktionsumfang (direkt im Ordner arbeiten) bieten Edge und Chrome; in anderen
+Browsern und gesperrten Umgebungen (z. B. Citrix) greift ein Ersatzweg: Ordnerwahl
+klassisch, Ergebnisse als einzelne Dateien im Download-Ordner.
 
 ## Anpassen (ohne Programmierung)
 

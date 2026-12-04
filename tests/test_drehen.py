@@ -1,9 +1,9 @@
 """Drehen und Anzeigen: automatische Dreh-Erkennung (OCR), Drehen von Hand,
 gedrehtes Speichern, Vorschau im Ordnermodus, Zoom im Teilen-Dialog."""
-import asyncio, io, zipfile
+import asyncio, io
 from playwright.async_api import async_playwright
 from pypdf import PdfReader
-from _gemeinsam import APP, DOCS, DOCS_DIR, Pruefer
+from _gemeinsam import APP, DOCS, DOCS_DIR, Pruefer, speichere_downloads
 P = Pruefer("Drehen")
 GEDREHT = str(DOCS_DIR / "extra" / "Scan_Gedreht.pdf")
 def rotation(raw):
@@ -30,20 +30,18 @@ async def main():
         im = Image.open(io.BytesIO(base64.b64decode(thumb.split(",", 1)[1])))
         P.check("Miniatur steht aufrecht (Hochformat)", im.height > im.width, im.size)
 
-        # Beim Speichern (ZIP-Weg): Drehung in der Kopie, {Eingang} im Namen, Eingangsstempel auf Seite 1
+        # Beim Speichern (Download-Weg): Drehung in der Kopie, {Eingang} im Namen, Eingangsstempel auf Seite 1
         await pg.fill("#eingang", "2026-11-06")
         await pg.check("#stempel")
         await pg.fill("#muster", "{Nachname}_{Vorname}_{Dokumenttyp}_{Eingang}")
-        async with pg.expect_download() as dl:
-            await pg.click("#apply")
-        z = zipfile.ZipFile(io.BytesIO(open(await (await dl.value).path(), "rb").read()))
-        name = [n for n in z.namelist() if n.endswith(".pdf")][0]
-        raw = z.read(name)
+        files = await speichere_downloads(pg)
+        name = [n for n in files if n.endswith(".pdf")][0]
+        raw = files[name]
         P.check("Kopie heißt nach Person und Typ", "Mustermann_Erika_MB" in name, name)
         P.check("{Eingang} im Dateinamen", "_2026-11-06.pdf" in name, name)
         P.check("Drehung in der PDF gespeichert", rotation(raw) in (90, 270), rotation(raw))
         P.check("Eingangsstempel auf Seite 1", "Eingang: 06.11.2026" in PdfReader(io.BytesIO(raw)).pages[0].extract_text())
-        log = z.read([n for n in z.namelist() if n.startswith("Protokoll")][0]).decode("utf-8-sig")
+        log = [v for k, v in files.items() if k.startswith("Protokoll")][0].decode("utf-8-sig")
         P.check("Protokoll-Hinweis aufs Drehen", "gerade gedreht" in log)
         P.check("Protokoll-Hinweis auf den Stempel", "Eingangsstempel gesetzt" in log)
         await pg.evaluate("localStorage.removeItem('us.stempel'); localStorage.removeItem('us.muster')")
@@ -58,10 +56,8 @@ async def main():
         await pg.click("#pvrot")
         P.check("Vorschau-Drehen setzt pageRot", await pg.evaluate("(state.items[0].pageRot||[])[0]") == 90)
         await pg.click("#pvclose")
-        async with pg.expect_download() as dl:
-            await pg.click("#apply")
-        z = zipfile.ZipFile(io.BytesIO(open(await (await dl.value).path(), "rb").read()))
-        raw = z.read([n for n in z.namelist() if n.endswith(".pdf")][0])
+        files = await speichere_downloads(pg)
+        raw = [v for k, v in files.items() if k.endswith(".pdf")][0]
         P.check("Hand-Drehung in der PDF gespeichert", rotation(raw) == 90, rotation(raw))
 
         # C) Vorschau im Ordnermodus (Datei nur mit handle, ohne file-Objekt)

@@ -8,6 +8,20 @@ APP = (PROG / "Unterlagen-Sortierer.html").as_uri()
 DOCS_DIR = ROOT / "tests" / "testdocs"
 DOCS = sorted([str(p) for p in DOCS_DIR.glob("*.pdf")] + [str(p) for p in DOCS_DIR.glob("*.jpg")])
 
+async def speichere_downloads(pg, timeout=120000):
+    """Klickt auf „Speichern“ und sammelt die Einzel-Downloads: Dateiname → Inhalt (Bytes)."""
+    downloads = []
+    hol = lambda d: downloads.append(d)
+    pg.on("download", hol)
+    await pg.click("#apply")
+    await pg.wait_for_function("state.items.some(i => i.status === 'applied') && !state.busy", timeout=timeout)
+    await pg.wait_for_timeout(800)
+    pg.remove_listener("download", hol)
+    out = {}
+    for d in downloads:
+        out[d.suggested_filename] = open(await d.path(), "rb").read()
+    return out
+
 class Pruefer:
     def __init__(self, name):
         self.name, self.ok, self.bad = name, 0, 0
