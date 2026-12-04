@@ -35,6 +35,15 @@ GRUPPENRICHTLINIEN (Edge)
   Für den direkten Ordnerzugriff file:///* in
   FileSystemReadAskForUrls und FileSystemWriteAskForUrls erlauben.
 
+INTRANET-BEREITSTELLUNG (optional)
+  Die Anwendung kann als statisches Verzeichnis auf einem internen
+  Webserver liegen (z. B. IIS, interne URL). Es wird weiterhin nichts
+  an den Server übertragen - er liefert nur die Programmdateien aus.
+  - HTTPS empfohlen: dann funktioniert der direkte Ordnerzugriff;
+    über http läuft automatisch der Ersatzweg (Download-Ordner).
+  - Cache: für programm\*.js bitte "Cache-Control: no-cache" setzen,
+    sonst sehen Browser Regel-/Programm-Updates erst verspätet.
+
 ANPASSEN
   Dokumenttypen und Suchbegriffe stehen in programm\regeln.js
   (Texteditor). Aufbau ist in der Datei beschrieben. Nach dem

@@ -51,14 +51,18 @@ async def main():
         await pg.click("button.split")
         await pg.wait_for_function("!split.running && split.pages.length === 5", timeout=240000)
         P.check("Leere Seite erkannt", await pg.evaluate("split.pages[2].leer && split.pages[2].drop"))
-        # Größen-Knöpfe: − / + ändern die Kartenbreite (CSS-Variable, als Einstellung gemerkt)
+        # Größen-Knöpfe: Standard klein (112), − / + ändern die Kartenbreite (gemerkt);
+        # der Hover-Zoom skaliert auf feste Lesegröße (380 / --cardn)
+        P.check("Standard ist die kleine Stufe", await pg.evaluate(
+            "document.documentElement.style.getPropertyValue('--cardw')") == "112px")
         await pg.click("#pgbigger")
         P.check("+ vergrößert die Seitenkarten", await pg.evaluate(
-            "document.documentElement.style.getPropertyValue('--cardw')") == "200px")
+            "document.documentElement.style.getPropertyValue('--cardw')") == "152px")
         await pg.click("#pgsmaller")
         P.check("− verkleinert wieder", await pg.evaluate(
-            "document.documentElement.style.getPropertyValue('--cardw')") == "152px"
-            and await pg.evaluate("localStorage.getItem('us.karte')") == "152")
+            "document.documentElement.style.getPropertyValue('--cardw')") == "112px"
+            and await pg.evaluate("localStorage.getItem('us.karte')") == "112"
+            and await pg.evaluate("document.documentElement.style.getPropertyValue('--cardn')") == "112")
         P.check("Andere Seiten nicht leer", await pg.evaluate("split.pages.filter(r=>r.leer).length") == 1)
         cuts = await pg.evaluate("[...split.cuts].sort().join(',')")
         P.check("Trennstelle vor Seite 4 vorgeschlagen", cuts == "3", f"→ '{cuts}'")

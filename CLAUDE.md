@@ -57,6 +57,12 @@ Ordnerwahl-Ersatzweg: `#dirpick` (webkitdirectory, oberste Ebene) fängt gesperr
 die Einzeldatei-Auswahl. Namensfeld der Werkzeugleiste ist EIN Feld `#vName` im Format
 „Nachname, Vorname“ (`splitPersonName()`; ohne Komma = alles Nachname) – fürs Kopieren aus dem
 Fachverfahren. Typ-Dropdowns und Regeln-Ansicht sind alphabetisch sortiert (localeCompare "de").
+Karten-Raster (Teilen + Zusammenführen): Breite über `--cardw`/`--cardn` (Knöpfe − / + im
+Teilen-Dialog, Stufen 112/152/200/260, Standard KLEIN = 112, gemerkt als us.karte); Hover
+skaliert auf feste Lesebreite `calc(380 / var(--cardn))`, transform-origin wird per JS zum
+Rand hin gesetzt, damit nichts aus dem Fenster ragt. Split-Thumbs rendern mit fitScale 560.
+Dev-Server: `tools/dev_server.py` (ThreadingHTTPServer, Cache-Control: no-store – Browser
+cachte sonst programm/*.js trotz Reload); gestartet über launch.json im ELTERN-Ordner.
 
 - **Seiten-Lesen (automatische Regel, KEINE Einstellung):** `readText()` liest im ersten Durchgang
   höchstens 2 Seiten per OCR (Textseiten digitaler PDFs kosten fast nichts → alle, Kappe 40; leere
