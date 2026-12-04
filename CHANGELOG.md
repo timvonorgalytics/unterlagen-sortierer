@@ -2,6 +2,24 @@
 
 Alle nennenswerten Änderungen am Unterlagen-Sortierer werden hier festgehalten.
 
+## 1.7.0 – 2026-12-04
+
+Zwischenstand aus dem V2-Hackathon mit der Projektgruppe – als Testversion
+für geschützte Umgebungen (Citrix).
+
+- **Ein Namensfeld „Nachname, Vorname“:** Das Namensfeld in der Werkzeugleiste
+  ist jetzt EIN Feld im Format des Fachverfahrens – Fallnamen einfach dort
+  kopieren und einfügen. Ohne Komma gilt die Eingabe komplett als Nachname.
+- **Ersatzweg für Citrix & Co.:** Ist der direkte Ordnerzugriff gesperrt oder
+  liefert er keine Dateien, öffnet sich automatisch eine klassische
+  Ordnerwahl – mit klarer Meldung statt stiller Leere. Neuer Knopf
+  „Einzelne Dateien“ für die Dateiauswahl.
+- **Einzel-Downloads statt ZIP:** Ohne Ordnerzugriff landen die umbenannten
+  Dateien einzeln im Download-Ordner (plus Protokoll-CSV) – nichts mehr
+  entpacken, sofort bereit für die eAkte.
+- **Alphabetisch sortiert:** Das Dokumenttyp-Dropdown und die
+  Erkennungsregeln-Ansicht sind jetzt alphabetisch geordnet.
+
 ## 1.6.1 – 2026-11-16
 
 - **Hilfe im Programm:** Neuer Knopf „Hilfe“ oben rechts – zeigt den
