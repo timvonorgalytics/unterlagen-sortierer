@@ -39,10 +39,16 @@ async def main():
         P.check("Kopieren liest Rest nach", await pg.evaluate("state.items[0].pagesRead === state.items[0].pages"))
         P.check("Alle Seiten in der Zwischenablage", await pg.evaluate("__kopiert.includes('Kontoauszug 09/2026') && __kopiert.includes('Antrag')"))
         P.check("Knopf bestätigt sichtbar", await pg.evaluate("document.querySelector('#pvcopy').textContent.includes('Kopiert')"))
-        # „Mit Prüfauftrag kopieren“: Prüftext aus regeln.js steht vor dem Dokumenttext
-        await pg.click("#pvcheck")
+        # KI-Knöpfe (kiAuftraege aus regeln.js): Auftrag steht vor dem Dokumenttext
+        P.check("KI-Zeile zeigt die Knöpfe aus regeln.js", await pg.evaluate(
+            "[...document.querySelectorAll('#pvki button')].map(b => b.textContent).join(',')")
+            == "Prüfen,Zusammenfassen,Fehlt etwas?,Fristen & Termine,Einfach erklären")
+        await pg.click("#pvki button >> nth=0")
         await pg.wait_for_function("window.__kopiert.startsWith('Bitte prüfe')", timeout=60000)
         P.check("Prüfauftrag vorangestellt", await pg.evaluate("__kopiert.includes('---') && __kopiert.includes('Kontoauszug 09/2026')"))
+        await pg.click("#pvki button >> nth=3")
+        await pg.wait_for_function("window.__kopiert.startsWith('Liste alle Daten')", timeout=60000)
+        P.check("Jeder Knopf nutzt seinen eigenen Auftrag", await pg.evaluate("__kopiert.includes('Kontoauszug 09/2026')"))
         await pg.click("#pvclose")
         P.check("Vorschau geschlossen", not await pg.is_visible("#preview"))
         P.check("Kopier-Knopf in der Tabelle", await pg.evaluate("!!document.querySelector('td details button.mini')"))

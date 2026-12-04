@@ -28,9 +28,22 @@ window.REGELN = {
   // (z. B. wenn Unterlagen mehrerer Personen gemischt eingelesen werden).
   namenErkennen: false,
 
-  // Text vor dem erkannten Dokumenttext, wenn "Mit Prüfauftrag kopieren" gedrückt wird
-  // (zum Einfügen in den DSGVO-konformen KI-Assistenten). Leer lassen = Knopf ausblenden.
-  pruefauftrag: "Bitte prüfe das folgende Verwaltungsdokument: Um welchen Dokumenttyp handelt es sich? Fehlen Angaben oder Unterschriften, gibt es unplausible oder widersprüchliche Angaben? Welche Rückfragen sollten gestellt werden? Antworte kurz in Stichpunkten.",
+  // KI-Knöpfe in der Dokument-Vorschau: Jeder Eintrag wird ein Knopf, der den Auftrag
+  // PLUS den erkannten Text des ganzen Dokuments in die Zwischenablage legt – zum
+  // Einfügen in den DSGVO-konformen KI-Assistenten (Business GPT).
+  // Hier anpassen, ergänzen oder löschen; leere Liste = keine KI-Knöpfe.
+  kiAuftraege: [
+    { name: "Prüfen",
+      auftrag: "Bitte prüfe das folgende Verwaltungsdokument: Um welchen Dokumenttyp handelt es sich? Fehlen Angaben oder Unterschriften, gibt es unplausible oder widersprüchliche Angaben? Welche Rückfragen sollten gestellt werden? Antworte kurz in Stichpunkten." },
+    { name: "Zusammenfassen",
+      auftrag: "Fasse das folgende Verwaltungsdokument kurz zusammen: Was für ein Dokument ist es, von wem stammt es, was wird mitgeteilt oder beantragt, welche Beträge und Zeiträume werden genannt? Antworte in wenigen Stichpunkten." },
+    { name: "Fehlt etwas?",
+      auftrag: "Prüfe das folgende Verwaltungsdokument aus Sicht der Sachbearbeitung: Welche Angaben, Nachweise oder Unterschriften fehlen vermutlich noch für die Bearbeitung? Welche Unterlagen sollten nachgefordert werden? Antworte kurz in Stichpunkten." },
+    { name: "Fristen & Termine",
+      auftrag: "Liste alle Daten, Fristen und Termine aus dem folgenden Verwaltungsdokument auf, jeweils mit kurzer Angabe, worum es geht. Nenne zuerst die dringendste Frist. Antworte als kurze Liste." },
+    { name: "Einfach erklären",
+      auftrag: "Erkläre den Inhalt des folgenden Verwaltungsdokuments in einfacher, verständlicher Sprache – so, dass man es der Kundin oder dem Kunden am Service Point direkt erklären kann. Kurz und freundlich." },
+  ],
 
   // Auftrag für "Sortier-Auftrag kopieren" im Teilen-Dialog: Der KI-Assistent bekommt die
   // Seitentexte und antwortet in einem festen Format, das "KI-Antwort einfügen" versteht.

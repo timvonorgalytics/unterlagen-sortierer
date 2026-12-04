@@ -317,12 +317,15 @@ dialog.help { width: min(760px, 94vw); }
 .pv { position: fixed; inset: 0; z-index: 40; background: rgba(0, 0, 0, .55); display: grid; place-items: center; }
 .pvbox {
   background: var(--sheet); color: var(--ink); border-radius: 6px; box-shadow: 0 10px 40px rgba(0,0,0,.45);
-  width: min(960px, 94vw); max-height: 92vh; display: flex; flex-direction: column;
+  width: min(960px, 94vw); height: min(92vh, 1000px); display: flex; flex-direction: column; overflow: hidden;
 }
 .pvhead { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px 16px; border-bottom: 1px solid var(--line); }
+.pvki { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 16px; border-bottom: 1px solid var(--line); }
+.pvki .btn { padding: 4px 11px; font-size: 13px; }
+.pvkilabel { color: var(--muted); font-size: 12.5px; }
 .pvtitle { flex: 1 1 200px; font-weight: 600; word-break: break-all; }
-.pvbody { display: flex; align-items: center; gap: 8px; padding: 12px; min-height: 0; }
-.pvbody img { flex: 1; min-width: 0; max-height: calc(92vh - 130px); object-fit: contain; background: #fff; border: 1px solid var(--line); border-radius: 2px; }
+.pvbody { display: flex; align-items: center; gap: 8px; padding: 12px; min-height: 0; flex: 1 1 0; overflow: hidden; }
+.pvbody img { flex: 1; min-width: 0; max-height: 100%; object-fit: contain; background: #fff; border: 1px solid var(--line); border-radius: 2px; }
 .pvnav { font-size: 20px; padding: 6px 12px; }
 .pvnav:disabled { opacity: .3; }
 .pvfoot { text-align: center; color: var(--muted); font-size: 13px; padding: 0 0 10px; }
@@ -516,8 +519,10 @@ dialog.help { width: min(760px, 94vw); }
         beim Überfahren mit der Maus wächst die Seite zum Lesen.</li>
       <li><strong>Zusammenführen:</strong> Zeilen ankreuzen → „… Dateien zusammenführen“ in der Leiste.
         Ein Fenster zeigt Reihenfolge, „weglassen“ und den Namensvorschlag, bevor etwas passiert.</li>
-      <li><strong>KI-Assistent (über die Zwischenablage):</strong> In der Vorschau kopieren „Text kopieren“ und
-        „Mit Prüfauftrag kopieren“ das ganze Dokument für euren DSGVO-konformen KI-Assistenten.
+      <li><strong>KI-Assistent (über die Zwischenablage):</strong> Die Vorschau hat eine eigene KI-Zeile:
+        „Prüfen“, „Zusammenfassen“, „Fehlt etwas?“, „Fristen &amp; Termine“ und „Einfach erklären“
+        kopieren den passenden Auftrag samt dem ganzen Dokumenttext – einfach im DSGVO-konformen
+        KI-Assistenten einfügen. Die Aufträge sind in programm/regeln.js anpassbar.
         Im Teilen-Dialog sortiert „Sortier-Auftrag kopieren“ → Antwort → „KI-Antwort einfügen“
         durcheinander gescannte Seiten automatisch.</li>
       <li><strong>Verdrehte Seiten</strong> erkennt das Programm von selbst und speichert die Kopie gerade;
@@ -560,11 +565,12 @@ dialog.help { width: min(760px, 94vw); }
     <div class="pvhead">
       <span class="pvtitle" id="pvtitle"></span>
       <button class="btn" id="pvcopy">Text kopieren</button>
-      <button class="btn" id="pvcheck" title="Text aller Seiten samt Prüfauftrag kopieren – zum Einfügen in den DSGVO-konformen KI-Assistenten">Mit Prüfauftrag kopieren</button>
       <button class="btn" id="pvrot" title="Seite um 90 Grad drehen – die Drehung wird beim Speichern übernommen">Seite drehen</button>
       <button class="btn" id="pvext">In neuem Fenster öffnen</button>
       <button class="btn" id="pvclose">Schließen</button>
     </div>
+    <!-- KI-Knöpfe (aus regeln.js, kiAuftraege): Auftrag + ganzer Dokumenttext in die Zwischenablage -->
+    <div class="pvki hidden" id="pvki"><span class="pvkilabel">Für den KI-Assistenten kopieren:</span></div>
     <div class="pvbody">
       <button class="btn pvnav" id="pvprev" aria-label="Vorherige Seite">‹</button>
       <img id="pvimg" alt="Dokumentvorschau">
@@ -2232,8 +2238,18 @@ function init() {
   $("#pvnext").onclick = () => { if (pv.doc && pv.page < pv.doc.numPages) { pv.page++; pvRender(); } };
   $("#pvcopy").onclick = () => pv.it && copyAll(pv.it, $("#pvcopy"));
   // „Mit Prüfauftrag kopieren“: Prüftext aus regeln.js vor den Dokumenttext setzen
-  if (R.pruefauftrag) $("#pvcheck").onclick = () => pv.it && copyAll(pv.it, $("#pvcheck"), R.pruefauftrag);
-  else $("#pvcheck").classList.add("hidden");
+  // KI-Knöpfe aus regeln.js (kiAuftraege); ältere regeln.js: nur der Prüfauftrag
+  const kiListe = Array.isArray(R.kiAuftraege) && R.kiAuftraege.length ? R.kiAuftraege
+    : R.pruefauftrag ? [{ name: "Prüfen", auftrag: R.pruefauftrag }] : [];
+  for (const a of kiListe) {
+    if (!a || !a.name || !a.auftrag) continue;
+    const b = document.createElement("button");
+    b.className = "btn"; b.type = "button"; b.textContent = a.name;
+    b.title = `„${a.name}“ als Auftrag samt Text des ganzen Dokuments kopieren – zum Einfügen in den DSGVO-konformen KI-Assistenten`;
+    b.onclick = () => pv.it && copyAll(pv.it, b, a.auftrag);
+    $("#pvki").appendChild(b);
+  }
+  if ($("#pvki").querySelector("button")) $("#pvki").classList.remove("hidden");
   $("#pvrot").onclick = async () => {
     if (!pv.it) return;
     const i = pv.doc ? pv.page - 1 : 0;

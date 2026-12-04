@@ -111,8 +111,12 @@ cachte sonst programm/*.js trotz Reload); gestartet über launch.json im ELTERN-
   Default seit 1.5.1) – der Name kommt NUR aus der Werkzeugleiste, die Tabelle versteckt die
   Namens-Spalten (`#tablewrap.no-names` + `.namecol`); true schaltet die Erkennung samt
   Spalten ein (z. B. Grundsicherung mit mehreren Personen je Stapel). Die e2e-Tests setzen
-  das Flag nach jedem goto selbst. `pruefauftrag` ist der Vorspann für „Mit Prüfauftrag
-  kopieren“ (leer = Knopf versteckt).
+  das Flag nach jedem goto selbst. `kiAuftraege` (regeln.js, Liste {name, auftrag}) erzeugt
+  die KI-Knöpfe in der Vorschau-Zeile `#pvki` („Für den KI-Assistenten kopieren:“): jeder
+  Knopf = copyAll mit dem Auftrag als Vorspann; leere/fehlende Liste + altes `pruefauftrag`
+  = ein „Prüfen“-Knopf (Abwärtskompatibilität für Kunden-regeln.js). `.pvbox` hat FESTE Höhe
+  (min(92vh, 1000px), overflow hidden, `.pvbody` flex 1 1 0 + img max-height 100 %) –
+  nicht auf max-height zurückbauen, sonst überlappt das Bild die KI-Zeile oder kollabiert.
 - **findName (Reihenfolge):** Formularfelder
   („Name, Vorname:“; „Familienname/Nachname“ und „Vorname(n)“ auch mit Wert in der NÄCHSTEN Zeile
   (Formular-Tabellen) und mit zwei Vornamen; beschriftete Voll-Namen-Felder Mieter(in)/Patient(in)/

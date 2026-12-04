@@ -68,9 +68,14 @@ SO GEHT'S
      selben Fenster: Pfeiltasten links/rechts blättern die Seiten,
      hoch/runter springen zum vorherigen bzw. nächsten Dokument.
      "Text kopieren" legt den erkannten Text ALLER Seiten in die
-     Zwischenablage; "Mit Prüfauftrag kopieren" stellt einen
-     Prüfauftrag voran (Text in programm\regeln.js anpassbar) -
-     beides zum Einfügen in einen DSGVO-konformen KI-Assistenten. Sind noch nicht alle Seiten gelesen, holt der
+     Zwischenablage. Darunter liegt die KI-Zeile "Für den
+     KI-Assistenten kopieren": "Prüfen", "Zusammenfassen",
+     "Fehlt etwas?", "Fristen & Termine" und "Einfach erklären"
+     stellen dem Dokumenttext je einen fertigen Auftrag voran -
+     einfügen in den DSGVO-konformen KI-Assistenten, fertig.
+     (Die Aufträge stehen in programm\regeln.js unter kiAuftraege
+     und können dort geändert oder ergänzt werden.)
+     Sind noch nicht alle Seiten gelesen, holt der
      Knopf das zuerst nach ("Gesamtes Dokument wird gelesen ...")
      und bestätigt dann mit "Kopiert". "In neuem Fenster öffnen"
      zeigt die Originaldatei. Der Kopier-Knopf steht auch unter
