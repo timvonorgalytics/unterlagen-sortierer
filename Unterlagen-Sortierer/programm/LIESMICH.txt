@@ -96,14 +96,15 @@ SO GEHT'S
 
 SO LEGT DAS PROGRAMM AB
   - Die umbenannten Dateien kommen je Person in einen eigenen
-    Unterordner von "umbenannt" - z. B. umbenannt\Mustermann_Erika\.
+    Ordner "Nachname, Vorname" - z. B. Mustermann, Erika\.
     Von dort lassen sie sich direkt per Drag & Drop in die eAkte
     ziehen, pro Person ein Ordner.
-  - Die verarbeiteten Originale wandern unverändert in den
-    Unterordner "verarbeitet". Der Scan-Ordner zeigt so immer nur
-    die offene Arbeit - auch nach einem Neustart wird nichts doppelt
-    eingelesen. Soll eine Datei noch einmal verarbeitet werden:
-    einfach aus "verarbeitet" zurück in den Ordner ziehen.
+  - Die Originale wandern unverändert nach "Archiv", dort ebenfalls
+    je Person - z. B. Archiv\Mustermann, Erika\. Der Scan-Ordner
+    zeigt so immer nur die offene Arbeit - auch nach einem Neustart
+    wird nichts doppelt eingelesen. Soll eine Datei noch einmal
+    verarbeitet werden: einfach aus dem Archiv zurück in den
+    Ordner ziehen.
   - Es wird nie etwas überschrieben (doppelte Namen erhalten _2, _3).
   - Jeder Durchgang legt ein Protokoll (Protokoll_Datum.csv) ab,
     mit Excel lesbar: alte und neue Namen, Erkennungsquellen.
@@ -136,7 +137,7 @@ STAPEL-SCANS SORTIEREN UND TEILEN
   umsortiert oder bereinigt ergibt "Sortiert speichern" EINE neue
   Datei. Das Original bleibt unverändert und wird nur abgewählt;
   sobald alle daraus erstellten Dateien gespeichert sind, wandert
-  es beim Speichern automatisch mit nach "verarbeitet".
+  es beim Speichern automatisch mit ins "Archiv".
   SORTIEREN MIT DEM KI-ASSISTENTEN: "Sortier-Auftrag kopieren"
   legt einen festen Auftrag samt der erkannten Seitentexte in die
   Zwischenablage - einfügen in den DSGVO-konformen KI-Assistenten,
@@ -159,7 +160,7 @@ DATEIEN ZUSAMMENFÜHREN
   PDF-Datei; auch Fotos (JPG/PNG) werden als Seiten übernommen.
   Die Originale bleiben unverändert in der Liste und zeigen, in
   welche Datei sie eingeflossen sind; nach dem Speichern der neuen
-  Datei wandern sie mit nach "verarbeitet". Hatten die Dateien
+  Datei wandern sie mit ins "Archiv". Hatten die Dateien
   verschiedene Dokumenttypen, weist schon das Fenster darauf hin
   und die neue Zeile wird gelb markiert.
   "Verwerfen" entfernt eine neu erstellte Datei wieder aus der Liste.
@@ -200,11 +201,17 @@ WENN ETWAS NICHT KLAPPT
   - macOS meldet "kann nicht geöffnet werden":
     Rechtsklick auf die .command-Datei -> "Öffnen" -> bestätigen.
     Das ist nur beim ersten Start nötig.
-  - Der gewählte Ordner zeigt keine Dateien oder der Zugriff ist
-    gesperrt (z. B. in Citrix): Das Programm öffnet von selbst den
-    Ersatzweg zur Ordnerwahl. Die umbenannten Dateien werden dann
-    einzeln im Download-Ordner gespeichert; fragt der Browser, ob
-    mehrere Dateien heruntergeladen werden dürfen, bitte zulassen.
+  - Der gewählte Ordner zeigt keine Dateien (z. B. in Citrix):
+    Das Programm fragt dann nach und öffnet die klassische
+    Ordnerwahl - dort denselben Ordner noch einmal auswählen.
+    Gespeichert wird weiterhin in den gewählten Ordner.
+  - Die Dateien wurden einzeln gewählt, sollen aber in einen Ordner
+    gespeichert werden: unten links "Speicherordner wählen ..."
+    klicken und den Zielordner auswählen.
+  - Ist der Ordnerzugriff komplett gesperrt, werden die umbenannten
+    Dateien einzeln im Download-Ordner gespeichert; fragt der
+    Browser, ob mehrere Dateien heruntergeladen werden dürfen,
+    bitte zulassen.
   - Schlecht erkannte Dokumente: Scans mit 300 dpi und gerade
     eingelegtem Papier liefern die besten Ergebnisse. Handschrift
     wird nur eingeschränkt erkannt.

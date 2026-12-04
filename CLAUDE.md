@@ -53,7 +53,14 @@ VERSION            Versionsnummer für das Release-ZIP
 EINZELN in den Download-Ordner, kein ZIP mehr – Tims Vorgabe vom Hackathon 04.12.2026).
 Ordnerwahl-Ersatzweg: `#dirpick` (webkitdirectory, oberste Ebene) fängt gesperrten
 `showDirectoryPicker` (z. B. Citrix-Richtlinien) UND Browser ohne FS-API ab; `useDirectory()`/
-`rescanFolder()` melden Lesefehler sichtbar statt still zu scheitern. `#pickfiles` öffnet immer
+`rescanFolder()` melden Lesefehler sichtbar statt still zu scheitern. CITRIX-HYBRID (04.12.2026):
+Listet der gewählte Ordner KOMPLETT leer (0 Einträge – Citrix/OneDrive-Platzhalter überspringt
+Chromium still), fragt `useDirectory()` per confirm nach und öffnet `#dirpick` mit `state.hybrid`;
+`dirpick.onchange` behält dann `state.dir` und lädt die Liste als {name, file}-Items.
+`applyFolder()` holt sich fehlende Handles per `handleNachholen()` (getFileHandle über den Namen,
+Größenvergleich; nie für `it.extern`) – so wandern auch Hybrid-Originale ins Archiv. `#savedir`
+(„Speicherordner wählen …“, Fußleiste, sichtbar wenn FS && !state.dir && Items da) setzt nach einer
+Einzeldatei-Auswahl nachträglich den Zielordner (`pickSaveDir()`). `#pickfiles` öffnet immer
 die Einzeldatei-Auswahl. Namensfeld der Werkzeugleiste ist EIN Feld `#vName` im Format
 „Nachname, Vorname“ (`splitPersonName()`; ohne Komma = alles Nachname) – fürs Kopieren aus dem
 Fachverfahren. Typ-Dropdowns und Regeln-Ansicht sind alphabetisch sortiert (localeCompare "de").
@@ -180,25 +187,26 @@ cachte sonst programm/*.js trotz Reload); gestartet über launch.json im ELTERN-
 - **Originale nach Teilen/Zusammenführen:** Nach dem Speichern prüft `applyFolder`, ob ALLE aus
   einem Original erstellten Dateien (`k.srcItem === it` beim Teilen, `it.mergedIntoItem` beim
   Zusammenführen) gespeichert sind – dann wandert das abgewählte Original ebenfalls nach
-  `verarbeitet/` (`originalWegraeumen`, auch von den normalen Kopien genutzt) und gilt als
+  `Archiv/<Person>/` (`originalWegraeumen`, auch von den normalen Kopien genutzt) und gilt als
   erledigt. Wurde ein Teil verworfen (`kinder.length !== splitInto`), bleibt es liegen; externe
   Quellen (kein `it.handle`) werden NIE angefasst.
-- **Speichern (EIN fester Weg, keine Modi):** Kopien nach `umbenannt/<Nachname_Vorname>/…`
-  (je Person ein Ordner fürs Ziehen in die eAkte), Originale unverändert nach `verarbeitet/`.
+- **Speichern (EIN fester Weg, keine Modi):** Kopien nach `<Nachname, Vorname>/…` direkt im
+  gewählten Ordner (je Person ein Ordner fürs Ziehen in die eAkte, `personOrdner()`: Komma-Format
+  wie das Namensfeld), Originale unverändert nach `Archiv/<Nachname, Vorname>/` (seit 04.12.2026;
+  vorher umbenannt/ + verarbeitet/). Protokoll liegt im Stammordner.
   Nie überschreiben (`uniqueName` hängt `_2` an, je Zielordner eigene Namensliste), Fremddateien
-  unberührt, immer `Protokoll_<Zeit>.csv` in `umbenannt/` (UTF-8 mit BOM, Semikolon →
-  Excel-tauglich). Ohne Ordnerzugriff: `applyDownload()` – Einzel-Downloads mit 300 ms Abstand,
+  unberührt, immer `Protokoll_<Zeit>.csv` (UTF-8 mit BOM, Semikolon → Excel-tauglich). Ohne Ordnerzugriff: `applyDownload()` – Einzel-Downloads mit 300 ms Abstand,
   Person steht im Dateinamen, Protokoll als eigener Download. KEIN ZIP (Tims Vorgabe).
 - **Mehrkunden/Dauerbetrieb:** Ohne Vorgabe wird der Name je Dokument erkannt → mehrere Personen in
   einem Durchlauf. „Neue Dateien einlesen“ (`rescanFolder()`): entfernt erledigte (applied) Zeilen,
   liest nur Dateien nach, die weder in der Liste noch in `state.done` stehen. `start(items, append)`
   hängt neue Dateien an, statt die Liste zu ersetzen. **Der Scan-Ordner ist die Wahrheit:** Das
-  Original wandert nach dem Speichern in den Unterordner `verarbeitet/`
+  Original wandert nach dem Speichern nach `Archiv/<Person>/`
   (Vorher-Check per `state.dir.resolve(handle)`, damit nichts doppelt verschoben wird; scheitert das
   Verschieben, bleibt die Zeile trotzdem „applied“). Dadurch überlebt der Arbeitsstand jeden
   Browser-Neustart OHNE persistenten Speicher – `state.done` lebt bewusst nur im Arbeitsspeicher,
   denn Dateinamen sind Personendaten und dürfen nie in localStorage (Regel 2/localStorage-Regel).
-  Zurückholen = Datei im Explorer aus `verarbeitet/` zurückziehen.
+  Zurückholen = Datei im Explorer aus `Archiv/` zurückziehen.
 - **Stammordner:** Der erste Ordner (gewählt oder gezogen) ist der Stammordner (`state.dir`). Danach
   gezogene Dateien/Ordner ERGÄNZEN die Liste (`pickFiles` append, `addExternalDir` liest fremde Ordner
   nur aus): `it.extern`, `partInfo` „Per Drag & Drop hinzugefügt“, Duplikat-Schutz über Liste +
@@ -235,9 +243,10 @@ cachte sonst programm/*.js trotz Reload); gestartet über launch.json im ELTERN-
   `errorHandler` beibehalten, damit eine klare Fehlermeldung kommt.
 - **OCR liefert Leerzeilen** zwischen Anrede und Name → Muster müssen `\s*` über Zeilenumbrüche erlauben.
 - **.bat-Dateien:** nur ASCII (keine Umlaute), CRLF-Zeilenenden, sonst funktionieren Sprungmarken nicht.
-- **Edge-Gruppenrichtlinien/Citrix** können den Ordnerzugriff sperren. Dann fällt das Programm
-  automatisch auf den Ersatzweg zurück: `#dirpick` (klassische Ordnerwahl) + Einzel-Downloads.
-  Diesen Ersatzweg nicht entfernen; Lesefehler immer sichtbar melden (nie still scheitern).
+- **Edge-Gruppenrichtlinien/Citrix** können den Ordnerzugriff sperren ODER die Auflistung leer
+  liefern, obwohl Dateien da sind (Platzhalter-Dateien). Gesperrt → Ersatzweg `#dirpick` +
+  Einzel-Downloads; leer gelistet → Citrix-Hybrid (Liste per `#dirpick`, Speichern bleibt im
+  Ordner, siehe Ablauf). Beides nicht entfernen; Lesefehler immer sichtbar melden.
 - **SVG-Logo aus marke.js** wird per DOMParser eingefügt, `<script>`/`foreignObject` werden entfernt.
 
 ## Testen
@@ -256,8 +265,8 @@ python3 tests/test_dateimodus.py                             # einzelner Test
 | test_regeln.py | classify auf Textproben (neue Praxis-Typen + Regressionen), Drag & Drop, Filter, Regeln-Dialog |
 | test_teilen.py | Stapel-Scan: Mehrtyp-Hinweis, Trennvorschlag, leere Seite erkannt/weggelassen, Trennstelle von Hand, Teilen, ZIP + Protokoll-Hinweis; Zusammenführen PDF+JPG, Verwerfen |
 | test_drehen.py | Verdrehter Scan (tests/testdocs/extra/) wird erkannt + gerade gespeichert (pypdf prüft /Rotate), {Eingang} im Namen, Eingangsstempel auf Seite 1 + Protokoll, „Seite drehen“ von Hand, Vorschau im Ordnermodus + Pfeiltasten, Zoom liegt ÜBER dem Dialog, pagesRead/pageTexts neu erzeugter Dateien |
-| test_mehrkunden.py | Unterordner je Person (Ordner + ZIP), „Neue Dateien einlesen“, Stammordner (zugezogene Dateien ergänzen + landen im Ordner) |
-| test_ordnermodus.py | Standard-Ablage: umbenannt/<Person>/, Originale nach verarbeitet/ (auch das Original einer geteilten Datei), Ersatzweg ohne move(), keine Überschreibung, Fremddateien, Neustart liest nichts doppelt |
+| test_mehrkunden.py | Ordner je Person + Archiv je Person, „Neue Dateien einlesen“, Stammordner (zugezogene Dateien ergänzen + landen im Ordner), Einzel-Downloads im Dateimodus |
+| test_ordnermodus.py | Standard-Ablage: <Nachname, Vorname>/, Originale nach Archiv/<Person>/ (auch das Original einer geteilten Datei), Ersatzweg ohne move(), keine Überschreibung, Fremddateien, Neustart liest nichts doppelt, Citrix-Hybrid (leere Auflistung), „Speicherordner wählen“ |
 | test_offline.py | läuft ohne Netz, null Netzanfragen |
 | test_ci.py | Farben/Name aus marke.js, Schriften offline, Logo-Einbau sicher; Screenshots in tests/screenshots |
 

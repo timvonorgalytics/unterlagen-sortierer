@@ -1,8 +1,11 @@
-"""Standard-Ablage im Ordnermodus (File System Access API): Kopien nach umbenannt/<Person>/,
-Originale nach verarbeitet/, Ersatzweg ohne move(), keine Überschreibung, Fremddateien,
-Neustart liest nichts doppelt. Der Ordner-Dialog wird durch das private Dateisystem des
-Browsers (OPFS) ersetzt; dafür läuft ein lokaler Webserver."""
-import asyncio, subprocess, os, time
+"""Standard-Ablage im Ordnermodus (File System Access API): Kopien nach <Nachname, Vorname>/,
+Originale nach Archiv/<Nachname, Vorname>/, Ersatzweg ohne move(), keine Überschreibung,
+Fremddateien, Neustart liest nichts doppelt, Citrix-Hybrid (leere Auflistung → klassische
+Ordnerwahl, gespeichert wird trotzdem in den Ordner) und „Speicherordner wählen“ im Dateimodus.
+Der Ordner-Dialog wird durch das private Dateisystem des Browsers (OPFS) ersetzt;
+dafür läuft ein lokaler Webserver."""
+import asyncio, subprocess, os, shutil, tempfile, time
+from pathlib import Path
 from playwright.async_api import async_playwright
 from _gemeinsam import ROOT, DOCS, DOCS_DIR, Pruefer
 
@@ -10,10 +13,10 @@ PORT = 8765
 NAMES = [os.path.basename(d) for d in DOCS]
 URL = f"http://localhost:{PORT}/Unterlagen-Sortierer/Unterlagen-Sortierer.html"
 MOCK = """window.showDirectoryPicker = async () => (await navigator.storage.getDirectory()).getDirectoryHandle('scans', { create: true });"""
-LIST = """async () => { const w = async (d, pfx) => { const out = {};
+LIST = """async (rootName) => { const w = async (d, pfx) => { const out = {};
   for await (const [n, h] of d.entries()) { if (h.kind === 'file') out[pfx + n] = (await h.getFile()).size;
     else Object.assign(out, await w(h, pfx + n + '/')); } return out; };
-  return w(await (await navigator.storage.getDirectory()).getDirectoryHandle('scans'), ''); }"""
+  return w(await (await navigator.storage.getDirectory()).getDirectoryHandle(rootName), ''); }"""
 P = Pruefer("Ordnermodus")
 
 async def fresh(pg, nomove=False):
@@ -31,33 +34,36 @@ async def fresh(pg, nomove=False):
 async def main():
     srv = subprocess.Popen(["python3", "-m", "http.server", str(PORT), "-d", str(ROOT)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     time.sleep(1)
+    tmp = Path(tempfile.mkdtemp(prefix="beispielscans_"))
     try:
         async with async_playwright() as p:
             b = await p.chromium.launch(); ctx = await b.new_context(); await ctx.add_init_script(MOCK)
             pg = await ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
             pg.on("dialog", lambda d: asyncio.ensure_future(d.accept()))
             size = os.path.getsize(DOCS_DIR / "Scan_0001.pdf")
-            # Standard-Ablage: Kopien je Person, Originale nach verarbeitet
+            # Standard-Ablage: Kopien je Person, Originale nach Archiv/<Person>/
             await fresh(pg)
             P.check("Nur PDF/JPG/PNG eingelesen", await pg.evaluate("state.items.length") == len(NAMES))
             P.check("Knopf: Kopien", await pg.inner_text("#apply") == "Umbenannte Kopien speichern")
+            P.check("Speicherordner-Knopf versteckt (Ordner da)", await pg.is_hidden("#savedir"))
             await pg.click("#apply"); await pg.wait_for_function("!state.busy")
-            fs = await pg.evaluate(LIST)
-            kopien = [k for k in fs if k.startswith("umbenannt/") and not k.endswith(".csv")]
-            P.check("Kopien je Person in umbenannt/", "umbenannt/Mustermann_Erika/Mustermann_Erika_Antrag.pdf" in fs
-                    and "umbenannt/Mustermann_Hans/Mustermann_Hans_DRV.pdf" in fs, sorted(fs))
+            fs = await pg.evaluate(LIST, "scans")
+            kopien = [k for k in fs if "/" in k and not k.startswith("Archiv/") and not k.endswith(".csv")]
+            P.check("Kopien je Person", "Mustermann, Erika/Mustermann_Erika_Antrag.pdf" in fs
+                    and "Mustermann, Hans/Mustermann_Hans_DRV.pdf" in fs, sorted(fs))
             P.check("Alle Kopien da", len(kopien) == len(NAMES), kopien)
-            P.check("Kopie vollständig", fs.get("umbenannt/Mustermann_Erika/Mustermann_Erika_Antrag.pdf") == size)
-            P.check("Originale nach verarbeitet", all(f"verarbeitet/{n}" in fs for n in NAMES)
+            P.check("Kopie vollständig", fs.get("Mustermann, Erika/Mustermann_Erika_Antrag.pdf") == size)
+            P.check("Originale nach Archiv je Person", all(any(k.startswith("Archiv/") and k.endswith("/" + n) for k in fs) for n in NAMES)
                     and not any(n in fs for n in NAMES), sorted(fs))
-            P.check("Protokoll in umbenannt", any(k.startswith("umbenannt/Protokoll_") for k in fs))
+            P.check("Archiv-Person stimmt", "Archiv/Mustermann, Erika/Scan_0001.pdf" in fs, sorted(k for k in fs if k.startswith("Archiv/")))
+            P.check("Protokoll im gewählten Ordner", any(k.startswith("Protokoll_") for k in fs))
             P.check("Fremddatei unberührt", "notizen.txt" in fs)
             # zweiter Lauf in denselben Unterordner → nichts überschreiben
             await pg.evaluate("state.items.forEach(i=>{ if(i.status==='applied'){ i.status='done'; i.name=i.originalName; } }); updateActions()")
             await pg.click("#apply"); await pg.wait_for_function("!state.busy")
-            fs2 = await pg.evaluate(LIST)
-            P.check("Nichts überschrieben (_2)", "umbenannt/Mustermann_Erika/Mustermann_Erika_Antrag_2.pdf" in fs2
-                    and "umbenannt/Mustermann_Erika/Mustermann_Erika_Antrag.pdf" in fs2, sorted(fs2))
+            fs2 = await pg.evaluate(LIST, "scans")
+            P.check("Nichts überschrieben (_2)", "Mustermann, Erika/Mustermann_Erika_Antrag_2.pdf" in fs2
+                    and "Mustermann, Erika/Mustermann_Erika_Antrag.pdf" in fs2, sorted(fs2))
             # Browser "neu gestartet": Ordner erneut wählen → nichts mehr offen, nichts doppelt
             await pg.goto(URL)
             await pg.click("#pick")
@@ -66,27 +72,79 @@ async def main():
             # Ersatzweg ohne move(): Original wird kopiert + gelöscht
             await fresh(pg, nomove=True)
             await pg.click("#apply"); await pg.wait_for_function("!state.busy")
-            fs3 = await pg.evaluate(LIST)
-            P.check("Ersatzweg: Kopie da, Original in verarbeitet", "umbenannt/Mustermann_Erika/Mustermann_Erika_Antrag.pdf" in fs3
-                    and "verarbeitet/Scan_0001.pdf" in fs3 and "Scan_0001.pdf" not in fs3, sorted(fs3))
-            P.check("Ersatzweg vollständig", fs3.get("umbenannt/Mustermann_Erika/Mustermann_Erika_Antrag.pdf") == size)
-            # Geteilte Datei: Sobald alle Teile gespeichert sind, wandert auch das Original nach verarbeitet/
+            fs3 = await pg.evaluate(LIST, "scans")
+            P.check("Ersatzweg: Kopie da, Original im Archiv", "Mustermann, Erika/Mustermann_Erika_Antrag.pdf" in fs3
+                    and "Archiv/Mustermann, Erika/Scan_0001.pdf" in fs3 and "Scan_0001.pdf" not in fs3, sorted(fs3))
+            P.check("Ersatzweg vollständig", fs3.get("Mustermann, Erika/Mustermann_Erika_Antrag.pdf") == size)
+            # Geteilte Datei: Sobald alle Teile gespeichert sind, wandert auch das Original ins Archiv
             await fresh(pg)
             await pg.click("button.split")
             await pg.wait_for_function("!split.running && split.pages.length === 5", timeout=240000)
             await pg.click("#splitok")
             await pg.wait_for_function("state.items.some(i => i.derived)", timeout=240000)
             await pg.click("#apply"); await pg.wait_for_function("!state.busy")
-            fs4 = await pg.evaluate(LIST)
-            P.check("Teile als Kopien gespeichert", "umbenannt/Mustermann_Erika/Mustermann_Erika_Antrag_2.pdf" in fs4
-                    or "umbenannt/Mustermann_Erika/Mustermann_Erika_KTA_2.pdf" in fs4, sorted(k for k in fs4 if k.startswith("umbenannt/")))
-            P.check("Geteiltes Original nach verarbeitet", "verarbeitet/Scan_0007_Stapel.pdf" in fs4
+            fs4 = await pg.evaluate(LIST, "scans")
+            P.check("Teile als Kopien gespeichert", "Mustermann, Erika/Mustermann_Erika_Antrag_2.pdf" in fs4
+                    or "Mustermann, Erika/Mustermann_Erika_KTA_2.pdf" in fs4, sorted(k for k in fs4 if not k.startswith("Archiv/")))
+            P.check("Geteiltes Original im Archiv", any(k.startswith("Archiv/") and k.endswith("/Scan_0007_Stapel.pdf") for k in fs4)
                     and "Scan_0007_Stapel.pdf" not in fs4, sorted(fs4))
             P.check("Geteiltes Original gilt als erledigt", await pg.evaluate(
                 "state.items.find(i => /Stapel/.test(i.originalName || i.name) && !i.derived).status") == "applied")
+
+            # Citrix-Hybrid: Der Ordnerdialog funktioniert, aber die Auflistung ist LEER, obwohl
+            # Dateien darin liegen. Nach der Rückfrage kommt die Liste über die klassische
+            # Ordnerwahl – gespeichert wird trotzdem in den gewählten Ordner (Originale → Archiv).
+            for n in ["Scan_0001.pdf", "Scan_0002.pdf"]:
+                shutil.copy(DOCS_DIR / n, tmp / n)
+            await pg.goto(URL)
+            await pg.evaluate("R.namenErkennen = true")
+            await pg.evaluate("""async () => { const root = await navigator.storage.getDirectory();
+              try { await root.removeEntry('scans', { recursive: true }); } catch {}
+              const d = await root.getDirectoryHandle('scans', { create: true });
+              for (const n of ['Scan_0001.pdf', 'Scan_0002.pdf']) {
+                const b = await (await fetch('/tests/testdocs/' + n)).blob();
+                const w = await (await d.getFileHandle(n, { create: true })).createWritable(); await w.write(b); await w.close(); } }""")
+            await pg.evaluate("""() => { window.showDirectoryPicker = async () => {
+                const h = await (await navigator.storage.getDirectory()).getDirectoryHandle('scans');
+                h.entries = async function*(){};   // wie in Citrix: dieses Handle listet nichts auf
+                return h; }; }""")
+            await pg.click("#pick")
+            await pg.wait_for_function("state.hybrid === true", timeout=15000)
+            P.check("Hybrid: Rückfrage angenommen, Ordner bleibt gesetzt", await pg.evaluate("!!state.dir"))
+            await pg.set_input_files("#dirpick", str(tmp))
+            await pg.wait_for_function("state.items.length === 2 && !state.busy", timeout=240000)
+            P.check("Hybrid: Knopf speichert in den Ordner", await pg.inner_text("#apply") == "Umbenannte Kopien speichern")
+            await pg.click("#apply"); await pg.wait_for_function("!state.busy")
+            fsh = await pg.evaluate(LIST, "scans")
+            P.check("Hybrid: Kopien im gewählten Ordner", "Mustermann, Erika/Mustermann_Erika_Antrag.pdf" in fsh, sorted(fsh))
+            P.check("Hybrid: Original über den Namen gefunden und archiviert",
+                    "Archiv/Mustermann, Erika/Scan_0001.pdf" in fsh and "Scan_0001.pdf" not in fsh, sorted(fsh))
+            P.check("Hybrid: Protokoll im Ordner", any(k.startswith("Protokoll_") for k in fsh))
+
+            # „Speicherordner wählen“: Dateien einzeln gewählt (kein Ordner) → Knopf erscheint,
+            # setzt den Zielordner, gespeichert wird dort je Person (Originale liegen außerhalb).
+            await pg.goto(URL)
+            await pg.evaluate("R.namenErkennen = true")
+            await pg.evaluate("""async () => { const root = await navigator.storage.getDirectory();
+              try { await root.removeEntry('ziel', { recursive: true }); } catch {} }""")
+            await pg.set_input_files("#filepick", [str(DOCS_DIR / "Scan_0001.pdf")])
+            await pg.wait_for_function("state.items.length === 1 && !state.busy", timeout=240000)
+            P.check("Speicherordner-Knopf sichtbar", await pg.is_visible("#savedir"))
+            P.check("Vorher: Download-Knopf", await pg.inner_text("#apply") == "In den Download-Ordner speichern")
+            await pg.evaluate("window.showDirectoryPicker = async () => (await navigator.storage.getDirectory()).getDirectoryHandle('ziel', { create: true })")
+            await pg.click("#savedir")
+            await pg.wait_for_function("!!state.dir", timeout=15000)
+            P.check("Nachher: Ordner-Knopf", await pg.inner_text("#apply") == "Umbenannte Kopien speichern")
+            P.check("Knopf verschwindet", await pg.is_hidden("#savedir"))
+            await pg.click("#apply"); await pg.wait_for_function("!state.busy")
+            fsz = await pg.evaluate(LIST, "ziel")
+            P.check("Kopie im Speicherordner je Person", "Mustermann, Erika/Mustermann_Erika_Antrag.pdf" in fsz, sorted(fsz))
+            P.check("Kein Archiv (Original liegt außerhalb)", not any(k.startswith("Archiv/") for k in fsz), sorted(fsz))
+            P.check("Protokoll im Speicherordner", any(k.startswith("Protokoll_") for k in fsz))
             P.check("Keine JS-Fehler", not errs, errs[:3])
             await b.close()
     finally:
         srv.terminate()
+        shutil.rmtree(tmp, ignore_errors=True)
     P.ende()
 asyncio.run(main())

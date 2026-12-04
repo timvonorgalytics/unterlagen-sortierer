@@ -400,8 +400,8 @@ dialog.help { width: min(760px, 94vw); }
     <div class="field"><input type="text" id="muster" aria-label="Muster für den Dateinamen" spellcheck="false"></div>
     <div class="chips" id="chips"></div>
     <p class="hint" style="margin-top:10px">So legt das Programm ab: Die umbenannten Dateien kommen je Person in einen
-      eigenen Unterordner von <strong>„umbenannt“</strong>; die verarbeiteten Originale wandern unverändert nach
-      <strong>„verarbeitet“</strong>. Der Scan-Ordner zeigt so immer nur die offene Arbeit.</p>
+      eigenen Ordner <strong>„Nachname, Vorname“</strong>; die Originale wandern unverändert nach
+      <strong>„Archiv“</strong> (ebenfalls je Person). Der Scan-Ordner zeigt so immer nur die offene Arbeit.</p>
   </div>
 </section>
 
@@ -444,6 +444,8 @@ dialog.help { width: min(760px, 94vw); }
 <footer class="actions hidden" id="actions">
   <div class="summary" id="summary"></div>
   <label class="onlycheck"><input type="checkbox" id="onlycheck"> Nur zu prüfende anzeigen</label>
+  <button class="btn" id="savedir" hidden
+    title="Einen Ordner wählen, in dem die fertigen Dateien abgelegt werden – statt des Download-Ordners">Speicherordner wählen …</button>
   <button class="btn primary big" id="apply" disabled>Umbenennen</button>
 </footer>
 
@@ -505,8 +507,10 @@ dialog.help { width: min(760px, 94vw); }
         Fachverfahren kopiert wird – und auf „In markierte Zeilen eintragen“ klicken.
         So lassen sich nacheinander mehrere Personen benennen, ohne zu scrollen.</li>
       <li><strong>Unten rechts speichern.</strong> Die umbenannten Kopien kommen je Person in einen
-        Unterordner von „umbenannt“ (fertig für die eAkte), die Originale wandern unverändert nach
-        „verarbeitet“ – der Scan-Ordner zeigt immer nur die offene Arbeit, auch nach einem Neustart.
+        eigenen Ordner „Nachname, Vorname“ (fertig für die eAkte), die Originale wandern unverändert
+        nach „Archiv“ (je Person) – der Scan-Ordner zeigt immer nur die offene Arbeit, auch nach
+        einem Neustart. Wurden die Dateien einzeln gewählt, lässt sich unten links mit
+        „Speicherordner wählen …“ trotzdem ein Ablage-Ordner festlegen.
         Ohne direkten Ordnerzugriff (z.&nbsp;B. in geschützten Umgebungen) landen die fertigen Dateien
         einzeln im Download-Ordner. Ein Protokoll (CSV, mit Excel lesbar) liegt jedes Mal bei.</li>
     </ol>
@@ -943,6 +947,7 @@ function buildName(item) {
 const EXT = /\.(pdf|jpe?g|png)$/i;
 async function pickFolder() {
   if (state.busy) return;
+  state.hybrid = false;
   if (!FS) { $("#dirpick").click(); return; }
   let dir;
   try { dir = await window.showDirectoryPicker({ id: "unterlagen", mode: "readwrite" }); }
@@ -956,8 +961,13 @@ async function pickFolder() {
 }
 async function useDirectory(dir) {
   const items = [];
+  let unterordner = 0, andere = 0;
   try {
-    for await (const [name, h] of dir.entries()) if (h.kind === "file" && EXT.test(name) && !name.startsWith("~$")) items.push({ name, handle: h });
+    for await (const [name, h] of dir.entries()) {
+      if (h.kind !== "file") { unterordner++; continue; }
+      if (EXT.test(name) && !name.startsWith("~$")) items.push({ name, handle: h });
+      else andere++;
+    }
   } catch (e) {
     // Lesen gescheitert (z. B. gesperrtes Netz-/Citrix-Laufwerk): sichtbar machen statt still scheitern
     setStatus(`Der Ordner „${dir.name}“ konnte nicht gelesen werden – es öffnet sich der Ersatzweg zur Ordnerwahl.`, undefined, true);
@@ -965,6 +975,18 @@ async function useDirectory(dir) {
   }
   state.dir = dir; state.done = new Set();
   $("#folder").innerHTML = ""; const f = document.createElement("span"); f.innerHTML = "Ordner: <strong></strong>"; f.querySelector("strong").textContent = dir.name; $("#folder").appendChild(f);
+  if (!items.length && !unterordner && !andere) {
+    // Citrix/OneDrive-Falle: Der Ordnerdialog funktioniert, aber die Auflistung ist komplett leer,
+    // obwohl Dateien darin liegen (Platzhalter-Dateien überspringt der Browser still).
+    // Hybrid-Weg: Dateiliste über die klassische Ordnerwahl, GESPEICHERT wird weiter in diesen Ordner.
+    state.items = []; render();
+    if (confirm(`Der Browser sieht in „${dir.name}“ keine Dateien.\n\nIn geschützten Umgebungen (z. B. Citrix) passiert das, obwohl Dateien vorhanden sind. Jetzt denselben Ordner noch einmal über die klassische Ordnerwahl auswählen?\n\nGespeichert wird weiterhin in „${dir.name}“.`)) {
+      state.hybrid = true; $("#dirpick").click();
+    } else {
+      setStatus("In diesem Ordner liegen keine PDF-, JPG- oder PNG-Dateien.", undefined, true);
+    }
+    updateActions(); return;
+  }
   start(items);
 }
 /* Nur die NEUEN Dateien aus dem Ordner nachlesen (Scanner legt laufend ab);
@@ -992,6 +1014,24 @@ async function rescanFolder() {
     return;
   }
   await start(fresh, true);
+}
+/* Nachträglich einen Speicherordner wählen (z. B. Citrix: Dateien einzeln gewählt, aber die
+   Ergebnisse sollen in einen Ordner statt in den Download-Ordner). Die Liste bleibt erhalten. */
+async function pickSaveDir() {
+  if (!FS || state.busy || state.dir) return;
+  let dir;
+  try { dir = await window.showDirectoryPicker({ id: "unterlagen", mode: "readwrite" }); }
+  catch (e) {
+    if (e && e.name === "AbortError") return;
+    setStatus("Der Ordnerzugriff wurde vom Browser abgelehnt – die fertigen Dateien kommen in den Download-Ordner.", undefined, true);
+    return;
+  }
+  state.dir = dir;
+  $("#folder").innerHTML = ""; const f = document.createElement("span");
+  f.innerHTML = ""; f.textContent = `${state.items.length} Dateien ausgewählt – Speicherordner: `;
+  const s = document.createElement("strong"); s.textContent = dir.name; f.appendChild(s); $("#folder").appendChild(f);
+  setStatus(`Gespeichert wird in „${dir.name}“ – je Person ein Ordner, die Originale wandern ins Archiv, wenn sie in diesem Ordner liegen.`);
+  updateActions();
 }
 /* Dateien oder einen ganzen Ordner aufs Fenster ziehen */
 function initDrop() {
@@ -1903,6 +1943,9 @@ function updateActions() {
   $("#summary").innerHTML = t + ".";
   $("#apply").textContent = !state.dir ? "In den Download-Ordner speichern" : "Umbenannte Kopien speichern";
   $("#apply").disabled = state.busy || sel.length === 0;
+  // Ohne Speicherordner (z. B. Citrix: Dateien einzeln gewählt) kann hier noch einer gewählt werden
+  $("#savedir").hidden = !FS || !!state.dir || !state.items.length;
+  $("#savedir").disabled = state.busy;
   $("#vApply").disabled = state.busy || !splitPersonName($("#vName").value).nach || !sel.length;
   $("#merge").disabled = state.busy || sel.length < 2 || !window.PDFLib;
   $("#merge").textContent = sel.length >= 2 ? `${sel.length} Dateien zusammenführen …` : "Zusammenführen …";
@@ -2003,9 +2046,9 @@ async function applyFolder(sel, log, now) {
       (await state.dir.requestPermission({ mode: "readwrite" })) !== "granted") {
     setStatus("Ohne Schreibrecht für den Ordner kann nichts gespeichert werden.", undefined, true); return;
   }
-  // Fester Standard: Kopien nach umbenannt/<Person>/, Originale nach verarbeitet/
-  const baseTarget = await state.dir.getDirectoryHandle("umbenannt", { create: true });
-  // je Zielordner (Personen-Unterordner oder verarbeitet/) eigene Liste vergebener Namen
+  // Fester Standard (seit dem Hackathon 04.12.2026): Kopien nach <Nachname, Vorname>/,
+  // Originale nach Archiv/<Nachname, Vorname>/ – beides direkt im gewählten Ordner.
+  // je Zielordner eigene Liste vergebener Namen
   const folders = new Map();
   async function folderFor(key, dirHandle) {
     if (!folders.has(key)) {
@@ -2015,20 +2058,37 @@ async function applyFolder(sel, log, now) {
     }
     return folders.get(key);
   }
-  // Original in den Unterordner „verarbeitet“ verschieben (Scan-Ordner = offene Arbeit).
+  // Ordnername je Person: „Nachname, Vorname“ (Leerzeichen bleiben, verbotene Zeichen raus)
+  function personOrdner(it) {
+    const s = (v) => String(v || "").trim().replace(/[<>:"/\\|?*\x00-\x1F]/g, "").replace(/[. ]+$/g, "");
+    const nach = s(it.nachname) || "Unbekannt";
+    const vor = s(it.vorname);
+    return (nach + (vor ? ", " + vor : "")).slice(0, 100);
+  }
+  // Citrix-Hybrid: Dateien, die über die klassische Ordnerwahl kamen (nur File, kein Handle),
+  // über ihren Namen im Speicherordner wiederfinden – dann können die Originale ins Archiv.
+  async function handleNachholen(it) {
+    if (it.handle || !it.file || it.data || it.extern) return;
+    try {
+      const h = await state.dir.getFileHandle(it.name);
+      if ((await h.getFile()).size === it.file.size) it.handle = h;
+    } catch {}
+  }
+  // Original nach Archiv/<Person>/ verschieben (Scan-Ordner = offene Arbeit).
   // Liegt die Datei nicht mehr direkt im Scan-Ordner, passiert nichts.
   async function originalWegraeumen(it) {
     try {
       const where = await state.dir.resolve(it.handle);
       if (!where || where.length !== 1) return false;
-      const vd = await state.dir.getDirectoryHandle("verarbeitet", { create: true });
-      const v = await folderFor("::verarbeitet", vd);
+      const ad = await state.dir.getDirectoryHandle("Archiv", { create: true });
+      const vd = await ad.getDirectoryHandle(personOrdner(it), { create: true });
+      const v = await folderFor("::archiv::" + personOrdner(it), vd);
       const vName = uniqueName(it.name, v.taken);
       let moved = false;
       if (typeof it.handle.move === "function") { try { await it.handle.move(vd, vName); moved = true; } catch {} }
       if (!moved) {
         const nfh = await vd.getFileHandle(vName, { create: true });
-        const nw = await nfh.createWritable(); await nw.write(await it.handle.getFile()); await nw.close();
+        const nw = await nfh.createWritable(); await nw.write(it.file || await it.handle.getFile()); await nw.close();
         await state.dir.removeEntry(it.name);
         it.handle = nfh;
       }
@@ -2040,8 +2100,9 @@ async function applyFolder(sel, log, now) {
     setStatus(`Speichere ${i + 1} von ${sel.length} …`, i / sel.length);
     const oldName = it.name;
     try {
-      const sub = (clean(it.nachname) || "Unbekannt") + (clean(it.vorname) ? "_" + clean(it.vorname) : "");
-      const f = await folderFor(sub, await baseTarget.getDirectoryHandle(sub, { create: true }));
+      await handleNachholen(it);
+      const sub = personOrdner(it);
+      const f = await folderFor("::fertig::" + sub, await state.dir.getDirectoryHandle(sub, { create: true }));
       const newName = uniqueName(buildName(it), f.taken);
       const turned = await outputData(it);   // Drehungen/Eingangsstempel in die Kopie schreiben
       if (it.data || !it.handle) {
@@ -2052,11 +2113,11 @@ async function applyFolder(sel, log, now) {
         it.appliedText = it.data ? "Neu erstellt" : "In den Ordner übernommen";
       } else {
         const fh = await f.dir.getFileHandle(newName, { create: true });
-        const w = await fh.createWritable(); await w.write(turned ? turned.data : await it.handle.getFile()); await w.close();
-        // Original in den Unterordner „verarbeitet“ verschieben: Der Scan-Ordner zeigt so immer nur
+        const w = await fh.createWritable(); await w.write(turned ? turned.data : (it.file || await it.handle.getFile())); await w.close();
+        // Original nach Archiv/<Person>/ verschieben: Der Scan-Ordner zeigt so immer nur
         // die offene Arbeit – auch nach einem Neustart wird nichts doppelt eingelesen.
         const verschoben = await originalWegraeumen(it);
-        it.appliedText = verschoben ? "Kopie gespeichert, Original → verarbeitet" : "Kopie gespeichert";
+        it.appliedText = verschoben ? "Kopie gespeichert, Original → Archiv" : "Kopie gespeichert";
       }
       const rel = sub + "/" + newName;
       it.originalName = oldName; it.name = newName; it.status = "applied"; ok++;
@@ -2068,8 +2129,8 @@ async function applyFolder(sel, log, now) {
     }
     renderRow(it);
   }
-  // Originale geteilter oder zusammengeführter Dateien gelten als verarbeitet, sobald ALLE
-  // daraus erstellten Dateien gespeichert sind – sie wandern dann ebenfalls nach „verarbeitet“.
+  // Originale geteilter oder zusammengeführter Dateien gelten als erledigt, sobald ALLE
+  // daraus erstellten Dateien gespeichert sind – sie wandern dann ebenfalls ins Archiv.
   for (const it of state.items) {
     if (it.status !== "done" || it.selected || !it.handle || it.data) continue;
     if (!it.splitInto && !it.mergedIntoItem) continue;
@@ -2080,16 +2141,16 @@ async function applyFolder(sel, log, now) {
     const oldName = it.name;
     if (await originalWegraeumen(it)) {
       it.status = "applied";
-      it.appliedText = it.splitInto ? "Geteilt, Original → verarbeitet" : "Zusammengeführt, Original → verarbeitet";
+      it.appliedText = it.splitInto ? "Geteilt, Original → Archiv" : "Zusammengeführt, Original → Archiv";
       state.done.add(oldName.toLowerCase());
-      log.push(csvLine([now, oldName, "– (nach „verarbeitet“ verschoben)", it.type, it.nachname, it.vorname, "", "",
+      log.push(csvLine([now, oldName, "– (ins Archiv verschoben)", it.type, it.nachname, it.vorname, "", "",
         it.splitInto ? "Original wurde geteilt" : "Original wurde zusammengeführt"]));
       renderRow(it);
     }
   }
-  const lf = await baseTarget.getFileHandle(`Protokoll_${stamp()}.csv`, { create: true });
+  const lf = await state.dir.getFileHandle(`Protokoll_${stamp()}.csv`, { create: true });
   const lw = await lf.createWritable(); await lw.write("\ufeff" + log.join("\r\n") + "\r\n"); await lw.close();
-  setStatus(`${ok} ${ok === 1 ? "Datei" : "Dateien"} im Unterordner „umbenannt“ gespeichert${fail ? `, ${fail} fehlgeschlagen` : ""}. Ein Protokoll liegt im selben Ordner.`, undefined, fail > 0);
+  setStatus(`${ok} ${ok === 1 ? "Datei" : "Dateien"} gespeichert – je Person ein Ordner, die Originale liegen unter „Archiv“${fail ? `; ${fail} fehlgeschlagen` : ""}. Ein Protokoll liegt im gewählten Ordner.`, undefined, fail > 0);
 }
 
 /* Ohne Ordnerzugriff: jede fertige Datei einzeln in den Download-Ordner speichern –
@@ -2166,14 +2227,26 @@ function init() {
   }
   $("#pick").onclick = pickFolder;
   $("#pickfiles").onclick = () => $("#filepick").click();
+  $("#savedir").onclick = pickSaveDir;
   $("#filepick").onchange = (e) => { if (e.target.files.length) pickFiles(e.target.files); e.target.value = ""; };
   $("#dirpick").onchange = (e) => {
     // Ersatzweg-Ordnerwahl: nur die Dateien der obersten Ebene, wie im direkten Ordnermodus
     const all = [...e.target.files]; e.target.value = "";
+    const hybrid = state.hybrid && !!state.dir; state.hybrid = false;
     if (!all.length) return;
     const root = (all[0].webkitRelativePath || "").split("/")[0] || "Ordner";
     const top = all.filter((f) => EXT.test(f.name) && (f.webkitRelativePath || "").split("/").length === 2);
     if (!top.length) { setStatus(`Im Ordner „${root}“ liegen keine PDF-, JPG- oder PNG-Dateien (Unterordner werden nicht einbezogen).`, undefined, true); return; }
+    if (hybrid) {
+      // Citrix-Hybrid: Die LISTE kommt aus der klassischen Ordnerwahl, GESPEICHERT wird in den
+      // vorher gewählten Ordner (state.dir). Beim Speichern versucht applyFolder, die Originale
+      // über ihren Namen im Ordner wiederzufinden und ins Archiv zu verschieben.
+      $("#folder").innerHTML = ""; const f = document.createElement("span");
+      f.textContent = `Ordner „${root}“ – ${top.length} Dateien (über die klassische Ordnerwahl gelesen)`;
+      $("#folder").appendChild(f);
+      start(top.map((fl) => ({ name: fl.name, file: fl })));
+      return;
+    }
     const hadDir = !!state.dir;
     pickFiles(top);
     if (!hadDir) $("#folder").textContent = `Ordner „${root}“ – ${top.length} Dateien (Ersatzweg: Ergebnisse kommen in den Download-Ordner)`;

@@ -25,7 +25,7 @@ direkt per Drag & Drop in die eAkte ziehen, wo der Dateiname sofort sagt, was dr
   leere Rückseiten werden erkannt und weggelassen — Originale bleiben unverändert
 - **Zusammenführen:** mehrere Dateien (auch Fotos) zu einer PDF verbinden
 - **Mehrere Personen & laufender Betrieb:** Unterordner je Person, „Neue Dateien einlesen“
-  für laufend eintreffende Scans, verarbeitete Originale wandern nach `verarbeitet/`
+  für laufend eintreffende Scans, verarbeitete Originale wandern nach `Archiv/<Person>/`
 - **Nachvollziehbar:** nie überschreiben, Excel-taugliches Protokoll-CSV je Durchgang
 - **100 % offline:** keine einzige Netzanfrage, automatisiert getestet —
   siehe [Datenschutz auf einen Blick](Unterlagen-Sortierer/programm/Datenschutz.txt)
@@ -39,7 +39,7 @@ direkt per Drag & Drop in die eAkte ziehen, wo der Dateiname sofort sagt, was dr
    Edge.command` für macOS — dort beim ersten Mal per Rechtsklick → „Öffnen“).
 3. Ordner mit den Scans wählen (oder Dateien ins Fenster ziehen), Vorschläge prüfen,
    speichern: Die umbenannten Kopien landen je Person in einem Unterordner von
-   `umbenannt/`, die Originale wandern nach `verarbeitet/`. Fiktive Beispiel-Scans
+   `<Nachname, Vorname>/`, die Originale wandern nach `Archiv/<Person>/`. Fiktive Beispiel-Scans
    liegen in `programm/Beispiel-Scans/`.
 
 Keine Installation, keine Adminrechte, kein Internet nötig, keine Einstellungen.
