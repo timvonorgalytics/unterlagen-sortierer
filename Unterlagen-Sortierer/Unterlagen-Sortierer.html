@@ -520,9 +520,11 @@ dialog.help { width: min(760px, 94vw); }
       <li><strong>Zusammenführen:</strong> Zeilen ankreuzen → „… Dateien zusammenführen“ in der Leiste.
         Ein Fenster zeigt Reihenfolge, „weglassen“ und den Namensvorschlag, bevor etwas passiert.</li>
       <li><strong>KI-Assistent (über die Zwischenablage):</strong> Die Vorschau hat eine eigene KI-Zeile:
-        „Prüfen“, „Zusammenfassen“, „Fehlt etwas?“, „Fristen &amp; Termine“ und „Einfach erklären“
-        kopieren den passenden Auftrag samt dem ganzen Dokumenttext – einfach im DSGVO-konformen
-        KI-Assistenten einfügen. Die Aufträge sind in programm/regeln.js anpassbar.
+        „Prüfen“, „Einfach erklären“ und „Daten herausziehen“ kopieren den passenden Auftrag samt
+        dem ganzen Dokumenttext. In der Werkzeugleiste kopieren „Übersicht (Tabelle)“ und
+        „Alle prüfen“ den Auftrag samt der Texte ALLER markierten Dokumente – die KI-Antwort
+        kommt als Tabelle, die sich direkt in Excel einfügen lässt. Alles zum Einfügen in den
+        DSGVO-konformen KI-Assistenten; die Aufträge sind in programm/regeln.js anpassbar.
         Im Teilen-Dialog sortiert „Sortier-Auftrag kopieren“ → Antwort → „KI-Antwort einfügen“
         durcheinander gescannte Seiten automatisch.</li>
       <li><strong>Verdrehte Seiten</strong> erkennt das Programm von selbst und speichert die Kopie gerade;
@@ -1677,6 +1679,28 @@ async function copyAll(it, btn, vorspann) {
   }
   copyText((vorspann ? vorspann + "\n\n---\n\n" : "") + fullText(it), btn);
 }
+/* Sammel-Kopieren (Werkzeugleiste): Auftrag + Texte ALLER markierten Dokumente,
+   je mit Dateiname und erkanntem Typ – fehlende Seiten werden vorher nachgelesen. */
+async function copySammlung(btn, vorspann) {
+  if (state.busy) return;
+  const sel = state.items.filter((i) => i.selected && i.status === "done");
+  if (!sel.length) { setStatus("Keine markierten Zeilen – bitte zuerst Dateien ankreuzen."); return; }
+  const alt = btn.textContent; btn.disabled = true;
+  const teile = [];
+  try {
+    for (let k = 0; k < sel.length; k++) {
+      const it = sel[k];
+      if (/\.pdf$/i.test(it.name) && (it.pagesRead || 0) < (it.pages || 0)) {
+        btn.textContent = `Lese Dokument ${k + 1} von ${sel.length} …`;
+        try { await readRemaining(it, (p, n) => setStatus(`„${it.name}“ wird gelesen – Seite ${p} von ${n} …`, p / n)); }
+        catch (e) { console.error(e); }
+      }
+      teile.push(`=== Dokument ${k + 1}: ${it.name} (${it.type || UNKNOWN}) ===\n` + fullText(it));
+    }
+  } finally { btn.textContent = alt; btn.disabled = false; }
+  await copyText((vorspann ? vorspann + "\n\n---\n\n" : "") + teile.join("\n\n"), btn);
+  setStatus(`${sel.length} ${sel.length === 1 ? "Dokument" : "Dokumente"} mit Auftrag in der Zwischenablage – im KI-Assistenten einfügen.`);
+}
 const pv = { it: null, page: 1, doc: null, url: null, seq: 0 };
 async function openPreview(it) {
   closePreview();                         // ggf. noch offene/ladende Vorschau sauber beenden
@@ -1882,6 +1906,7 @@ function updateActions() {
   $("#vApply").disabled = state.busy || !splitPersonName($("#vName").value).nach || !sel.length;
   $("#merge").disabled = state.busy || sel.length < 2 || !window.PDFLib;
   $("#merge").textContent = sel.length >= 2 ? `${sel.length} Dateien zusammenführen …` : "Zusammenführen …";
+  document.querySelectorAll("#toolbar .kibtn").forEach((b) => { if (!b.dataset.alt) b.disabled = state.busy || !sel.length; });
   $("#tbinfo").textContent = `${sel.length} ${sel.length === 1 ? "Datei" : "Dateien"} markiert`;
   const wählbar = state.items.filter((i) => i.status === "done");
   for (const cb of [$("#all"), $("#tball")]) {
@@ -2250,6 +2275,21 @@ function init() {
     $("#pvki").appendChild(b);
   }
   if ($("#pvki").querySelector("button")) $("#pvki").classList.remove("hidden");
+  // Sammel-KI-Knöpfe in der Werkzeugleiste (kiSammelAuftraege aus regeln.js):
+  // Auftrag + Texte ALLER markierten Dokumente in die Zwischenablage
+  const sammelListe = Array.isArray(R.kiSammelAuftraege) ? R.kiSammelAuftraege.filter((a) => a && a.name && a.auftrag) : [];
+  if (sammelListe.length) {
+    const hint = document.querySelector("#toolbar .tbhint");
+    const sep = document.createElement("span"); sep.className = "tbsep"; sep.setAttribute("aria-hidden", "true");
+    $("#toolbar").insertBefore(sep, hint);
+    for (const a of sammelListe) {
+      const b = document.createElement("button");
+      b.className = "btn kibtn"; b.type = "button"; b.textContent = a.name; b.disabled = true;
+      b.title = `„${a.name}“ als Auftrag samt Text aller markierten Dokumente kopieren – zum Einfügen in den DSGVO-konformen KI-Assistenten`;
+      b.onclick = () => copySammlung(b, a.auftrag);
+      $("#toolbar").insertBefore(b, hint);
+    }
+  }
   $("#pvrot").onclick = async () => {
     if (!pv.it) return;
     const i = pv.doc ? pv.page - 1 : 0;

@@ -35,14 +35,20 @@ window.REGELN = {
   kiAuftraege: [
     { name: "Prüfen",
       auftrag: "Bitte prüfe das folgende Verwaltungsdokument: Um welchen Dokumenttyp handelt es sich? Fehlen Angaben oder Unterschriften, gibt es unplausible oder widersprüchliche Angaben? Welche Rückfragen sollten gestellt werden? Antworte kurz in Stichpunkten." },
-    { name: "Zusammenfassen",
-      auftrag: "Fasse das folgende Verwaltungsdokument kurz zusammen: Was für ein Dokument ist es, von wem stammt es, was wird mitgeteilt oder beantragt, welche Beträge und Zeiträume werden genannt? Antworte in wenigen Stichpunkten." },
-    { name: "Fehlt etwas?",
-      auftrag: "Prüfe das folgende Verwaltungsdokument aus Sicht der Sachbearbeitung: Welche Angaben, Nachweise oder Unterschriften fehlen vermutlich noch für die Bearbeitung? Welche Unterlagen sollten nachgefordert werden? Antworte kurz in Stichpunkten." },
-    { name: "Fristen & Termine",
-      auftrag: "Liste alle Daten, Fristen und Termine aus dem folgenden Verwaltungsdokument auf, jeweils mit kurzer Angabe, worum es geht. Nenne zuerst die dringendste Frist. Antworte als kurze Liste." },
     { name: "Einfach erklären",
       auftrag: "Erkläre den Inhalt des folgenden Verwaltungsdokuments in einfacher, verständlicher Sprache – so, dass man es der Kundin oder dem Kunden am Service Point direkt erklären kann. Kurz und freundlich." },
+    { name: "Daten herausziehen",
+      auftrag: "Ziehe die wichtigsten Daten strukturiert aus dem folgenden Verwaltungsdokument: Name, Geburtsdatum, Anschrift, Aktenzeichen und Nummern (z. B. BG-Nummer, Kundennummer, IBAN), Beträge, Zeiträume, Absender, Datum. Antworte als Liste im Format \"Feld: Wert\"; fehlende Felder einfach weglassen." },
+  ],
+
+  // Sammel-Knöpfe in der Werkzeugleiste: wie kiAuftraege, aber der Auftrag bekommt die
+  // Texte ALLER markierten Dokumente (je mit Dateiname und erkanntem Typ).
+  // Tipp: Tab-getrennte Tabellen lassen sich aus der KI-Antwort direkt in Excel einfügen.
+  kiSammelAuftraege: [
+    { name: "Übersicht (Tabelle)",
+      auftrag: "Du bekommst die erkannten Texte mehrerer eingescannter Verwaltungsdokumente, jeweils mit Dateiname und erkanntem Dokumenttyp. Erstelle eine Übersichtstabelle mit EINER Zeile je Dokument und den Spalten: Datei, Dokumenttyp, Absender, Datum, Inhalt (ein kurzer Satz), Beträge, Fristen. Gib die Tabelle Tab-getrennt aus, erste Zeile sind die Spaltenüberschriften – so lässt sie sich direkt in Excel einfügen. Keine weiteren Erklärungen." },
+    { name: "Alle prüfen",
+      auftrag: "Du bekommst die erkannten Texte mehrerer eingescannter Verwaltungsdokumente, jeweils mit Dateiname und erkanntem Dokumenttyp. Prüfe jedes Dokument kurz: Stimmt der Dokumenttyp? Fehlen Angaben oder Unterschriften? Gibt es Auffälligkeiten oder nötige Rückfragen? Gib das Ergebnis als Tab-getrennte Tabelle aus mit den Spalten: Datei, Dokumenttyp, Befund, Rückfragen – erste Zeile sind die Spaltenüberschriften, damit sie sich direkt in Excel einfügen lässt. Keine weiteren Erklärungen." },
   ],
 
   // Auftrag für "Sortier-Auftrag kopieren" im Teilen-Dialog: Der KI-Assistent bekommt die

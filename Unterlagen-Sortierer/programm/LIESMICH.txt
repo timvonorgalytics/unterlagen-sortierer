@@ -49,7 +49,8 @@ SO GEHT'S
      werden.)
      Die WERKZEUGLEISTE bleibt beim Rollen durch die Liste immer
      oben sichtbar: "Alle" an/aus, die Zahl der markierten Zeilen,
-     das Namensfeld und "Zu einer PDF zusammenführen".
+     das Namensfeld, "Zu einer PDF zusammenführen" und die
+     KI-Sammel-Knöpfe "Übersicht (Tabelle)" / "Alle prüfen".
      Namen fuer eine ganze Dokumenten-Reihe: Zeilen ankreuzen
      (Shift-Klick markiert alles vom zuletzt angeklickten bis zum
      jetzigen Kästchen), Namen eintippen, "In markierte Zeilen
@@ -69,12 +70,15 @@ SO GEHT'S
      hoch/runter springen zum vorherigen bzw. nächsten Dokument.
      "Text kopieren" legt den erkannten Text ALLER Seiten in die
      Zwischenablage. Darunter liegt die KI-Zeile "Für den
-     KI-Assistenten kopieren": "Prüfen", "Zusammenfassen",
-     "Fehlt etwas?", "Fristen & Termine" und "Einfach erklären"
-     stellen dem Dokumenttext je einen fertigen Auftrag voran -
-     einfügen in den DSGVO-konformen KI-Assistenten, fertig.
-     (Die Aufträge stehen in programm\regeln.js unter kiAuftraege
-     und können dort geändert oder ergänzt werden.)
+     KI-Assistenten kopieren": "Prüfen", "Einfach erklären" und
+     "Daten herausziehen" stellen dem Dokumenttext je einen fertigen
+     Auftrag voran - einfügen in den DSGVO-konformen KI-Assistenten,
+     fertig. Dazu kopieren in der WERKZEUGLEISTE "Übersicht (Tabelle)"
+     und "Alle prüfen" den Auftrag samt der Texte ALLER markierten
+     Dokumente; die KI antwortet mit einer Tab-getrennten Tabelle,
+     die sich direkt in Excel einfügen lässt.
+     (Alle Aufträge stehen in programm\regeln.js unter kiAuftraege
+     bzw. kiSammelAuftraege und können dort geändert werden.)
      Sind noch nicht alle Seiten gelesen, holt der
      Knopf das zuerst nach ("Gesamtes Dokument wird gelesen ...")
      und bestätigt dann mit "Kopiert". "In neuem Fenster öffnen"

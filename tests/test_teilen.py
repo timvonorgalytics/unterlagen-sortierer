@@ -42,15 +42,23 @@ async def main():
         # KI-Knöpfe (kiAuftraege aus regeln.js): Auftrag steht vor dem Dokumenttext
         P.check("KI-Zeile zeigt die Knöpfe aus regeln.js", await pg.evaluate(
             "[...document.querySelectorAll('#pvki button')].map(b => b.textContent).join(',')")
-            == "Prüfen,Zusammenfassen,Fehlt etwas?,Fristen & Termine,Einfach erklären")
+            == "Prüfen,Einfach erklären,Daten herausziehen")
         await pg.click("#pvki button >> nth=0")
         await pg.wait_for_function("window.__kopiert.startsWith('Bitte prüfe')", timeout=60000)
         P.check("Prüfauftrag vorangestellt", await pg.evaluate("__kopiert.includes('---') && __kopiert.includes('Kontoauszug 09/2026')"))
-        await pg.click("#pvki button >> nth=3")
-        await pg.wait_for_function("window.__kopiert.startsWith('Liste alle Daten')", timeout=60000)
+        await pg.click("#pvki button >> nth=2")
+        await pg.wait_for_function("window.__kopiert.startsWith('Ziehe die wichtigsten Daten')", timeout=60000)
         P.check("Jeder Knopf nutzt seinen eigenen Auftrag", await pg.evaluate("__kopiert.includes('Kontoauszug 09/2026')"))
         await pg.click("#pvclose")
         P.check("Vorschau geschlossen", not await pg.is_visible("#preview"))
+        # Sammel-KI-Knöpfe in der Werkzeugleiste (kiSammelAuftraege): Texte ALLER markierten Dokumente
+        P.check("Sammel-Knöpfe in der Werkzeugleiste", await pg.evaluate(
+            "[...document.querySelectorAll('#toolbar .kibtn')].map(b => b.textContent).join(',')")
+            == "Übersicht (Tabelle),Alle prüfen")
+        await pg.click("#toolbar .kibtn >> nth=0")
+        await pg.wait_for_function("window.__kopiert.startsWith('Du bekommst die erkannten Texte')", timeout=60000)
+        P.check("Sammel-Auftrag mit Dateiname und Typ", await pg.evaluate(
+            "__kopiert.includes('=== Dokument 1: Scan_0007_Stapel.pdf') && __kopiert.includes('Kontoauszug 09/2026')"))
         P.check("Kopier-Knopf in der Tabelle", await pg.evaluate("!!document.querySelector('td details button.mini')"))
 
         # B) Dialog: Seiten lesen, Vorschlag prüfen, leere Seite erkannt, Trennstelle von Hand ändern
