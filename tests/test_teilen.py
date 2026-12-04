@@ -51,18 +51,27 @@ async def main():
         await pg.click("button.split")
         await pg.wait_for_function("!split.running && split.pages.length === 5", timeout=240000)
         P.check("Leere Seite erkannt", await pg.evaluate("split.pages[2].leer && split.pages[2].drop"))
-        # Größen-Knöpfe: Standard klein (112), − / + ändern die Kartenbreite (gemerkt);
-        # der Hover-Zoom skaliert auf feste Lesegröße (380 / --cardn)
+        # Größen-Knöpfe: Standard klein (112), − / + ändern NUR die Karten – der Dialog bleibt gleich groß
         P.check("Standard ist die kleine Stufe", await pg.evaluate(
             "document.documentElement.style.getPropertyValue('--cardw')") == "112px")
+        h0 = await pg.evaluate("document.querySelector('#splitdlg').getBoundingClientRect().height")
         await pg.click("#pgbigger")
+        h1 = await pg.evaluate("document.querySelector('#splitdlg').getBoundingClientRect().height")
         P.check("+ vergrößert die Seitenkarten", await pg.evaluate(
             "document.documentElement.style.getPropertyValue('--cardw')") == "152px")
+        P.check("Dialoggröße bleibt dabei fest", abs(h0 - h1) < 2, (h0, h1))
         await pg.click("#pgsmaller")
         P.check("− verkleinert wieder", await pg.evaluate(
             "document.documentElement.style.getPropertyValue('--cardw')") == "112px"
-            and await pg.evaluate("localStorage.getItem('us.karte')") == "112"
-            and await pg.evaluate("document.documentElement.style.getPropertyValue('--cardn')") == "112")
+            and await pg.evaluate("localStorage.getItem('us.karte')") == "112")
+        # Hover-Vorschau: liegt als eigene Ebene ÜBER dem Dialog und verschwindet wieder
+        await pg.hover("#splitpages .page img >> nth=0")
+        P.check("Hover zeigt große Vorschau", await pg.evaluate(
+            "!document.querySelector('.hoverzoom').classList.contains('hidden')"
+            " && document.querySelector('.hoverzoom').closest('dialog') === document.querySelector('#splitdlg')"))
+        await pg.mouse.move(5, 5)
+        P.check("Vorschau verschwindet wieder", await pg.evaluate(
+            "document.querySelector('.hoverzoom').classList.contains('hidden')"))
         P.check("Andere Seiten nicht leer", await pg.evaluate("split.pages.filter(r=>r.leer).length") == 1)
         cuts = await pg.evaluate("[...split.cuts].sort().join(',')")
         P.check("Trennstelle vor Seite 4 vorgeschlagen", cuts == "3", f"→ '{cuts}'")

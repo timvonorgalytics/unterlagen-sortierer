@@ -258,11 +258,19 @@ dialog.split::backdrop { background: rgba(0, 0, 0, .45); }
   background: #fff; border: 1px solid var(--line); border-radius: 2px; cursor: zoom-in;
   transition: transform .12s ease, box-shadow .12s ease;
 }
-/* Beim Überfahren wächst die Seite auf feste LESE-Größe (~380px), egal wie klein die Karten
-   stehen – rein optisch (transform), das Raster bleibt stabil. --cardn = Kartenbreite ohne Einheit. */
-.page:hover { z-index: 5; }
-.page img:hover { transform: scale(calc(380 / var(--cardn, 152))); box-shadow: 0 8px 28px rgba(0, 0, 0, .3); }
+/* Beim Überfahren erscheint die Seite GROSS auf einer eigenen Ebene (#hoverzoom, per JS neben
+   die Karte gesetzt) – sie liegt ÜBER dem Dialog, kein Rand schneidet sie ab. */
+.page img:hover { border-color: var(--accent); box-shadow: 0 2px 10px rgba(0, 0, 0, .18); }
+.hoverzoom {
+  position: fixed; z-index: 40; pointer-events: none;
+  background: var(--sheet); border: 1px solid var(--line); border-radius: 4px;
+  box-shadow: 0 14px 44px rgba(0, 0, 0, .35); padding: 6px;
+}
+.hoverzoom img { width: 100%; height: 100%; object-fit: contain; background: #fff; }
 @media (prefers-reduced-motion: reduce) { .page img { transition: none; } }
+/* Feste Dialoggröße: − / + ändern nur die Seitenkarten, nie das Fenster selbst */
+#splitdlg[open], #mergedlg[open] { display: flex; flex-direction: column; height: min(88vh, 940px); }
+#splitdlg .dlgbody, #mergedlg .dlgbody { flex: 1; max-height: none; }
 .sizebtns { margin-left: auto; display: flex; gap: 6px; }
 .sizebtns .btn { padding: 2px 11px; font-size: 15px; line-height: 1.4; }
 .page .pno { display: block; font-size: 12px; color: var(--muted); margin-top: 3px; }
@@ -2172,7 +2180,6 @@ function init() {
   const setKarte = (i) => {
     karteIdx = Math.min(KARTEN.length - 1, Math.max(0, i));
     document.documentElement.style.setProperty("--cardw", KARTEN[karteIdx] + "px");
-    document.documentElement.style.setProperty("--cardn", String(KARTEN[karteIdx]));
     store.set("karte", String(KARTEN[karteIdx]));
     $("#pgsmaller").disabled = karteIdx === 0;
     $("#pgbigger").disabled = karteIdx === KARTEN.length - 1;
@@ -2180,17 +2187,34 @@ function init() {
   setKarte(karteIdx);
   $("#pgsmaller").onclick = () => setKarte(karteIdx - 1);
   $("#pgbigger").onclick = () => setKarte(karteIdx + 1);
-  // Hover-Zoom: Karten am Rand wachsen nach innen, damit nichts aus dem Fenster ragt
+  // Hover-Vorschau: zeigt die überfahrene Seite GROSS neben der Karte, auf einer eigenen
+  // Ebene im Dialog (Top-Layer) – so schneidet kein Dialogrand sie ab
+  const hz = document.createElement("div");
+  hz.className = "hoverzoom hidden"; hz.appendChild(document.createElement("img"));
+  document.body.appendChild(hz);
+  let hzAus = false;   // während des Ziehens keine Vorschau
+  const hzWeg = () => hz.classList.add("hidden");
   document.addEventListener("mouseover", (e) => {
     const img = e.target;
-    if (!(img instanceof HTMLImageElement) || !img.closest(".page")) return;
+    if (hzAus || !(img instanceof HTMLImageElement) || !img.closest(".page")) return;
+    const dlg = img.closest("dialog");
+    if ((dlg || document.body) !== hz.parentElement) (dlg || document.body).appendChild(hz);
     const r = img.getBoundingClientRect();
-    const f = Math.max(1, 380 / r.width);
-    const wx = (r.width * f - r.width) / 2, wy = (r.height * f - r.height) / 2;
-    const ox = r.left - wx < 8 ? "left" : r.right + wx > innerWidth - 8 ? "right" : "center";
-    const oy = r.top - wy < 8 ? "top" : r.bottom + wy > innerHeight - 8 ? "bottom" : "center";
-    img.style.transformOrigin = ox + " " + oy;
+    const W = Math.min(440, Math.floor(innerWidth * 0.45)), H = Math.min(Math.floor(W * 1.414), Math.floor(innerHeight * 0.88));
+    let x = r.right + 14;
+    if (x + W > innerWidth - 8) x = r.left - 14 - W;
+    if (x < 8) x = Math.min(Math.max(8, r.right + 14), innerWidth - W - 8);
+    const y = Math.min(Math.max(8, r.top + r.height / 2 - H / 2), innerHeight - H - 8);
+    Object.assign(hz.style, { left: x + "px", top: y + "px", width: W + "px", height: H + "px" });
+    hz.querySelector("img").src = img.src;
+    hz.classList.remove("hidden");
   });
+  document.addEventListener("mouseout", (e) => {
+    if (e.target instanceof HTMLImageElement && e.target.closest(".page")) hzWeg();
+  });
+  document.addEventListener("dragstart", () => { hzAus = true; hzWeg(); }, true);
+  document.addEventListener("dragend", () => { hzAus = false; }, true);
+  document.addEventListener("scroll", hzWeg, true);
   $("#splitdlg").addEventListener("cancel", (e) => {
     // Esc schließt zuerst nur die Vergrößerung, erst der zweite Esc den Dialog
     if (!$("#zoom").classList.contains("hidden")) { e.preventDefault(); $("#zoom").classList.add("hidden"); return; }
