@@ -112,7 +112,9 @@ STAPEL-SCANS SORTIEREN UND TEILEN
   Jede mehrseitige PDF hat den Knopf "Sortieren und teilen ...".
   Ein Klick öffnet alle Seiten als Vorschau; ein Klick auf eine
   Seite vergrößert sie, "drehen" dreht sie um 90 Grad (wird beim
-  Teilen mitgespeichert). Die Seiten lassen sich mit der Maus in
+  Teilen mitgespeichert). Die Knöpfe - / + oben rechts machen alle
+  Seitenkarten kleiner oder größer (wird gemerkt); fährt man mit
+  der Maus über eine Seite, wächst sie kurz zum Lesen. Die Seiten lassen sich mit der Maus in
   eine neue Reihenfolge ziehen. Das Programm schlägt Trennstellen
   vor; ein Klick zwischen zwei Seiten setzt oder entfernt eine
   Trennstelle. Leere Rückseiten (Duplex-Scan) werden erkannt und

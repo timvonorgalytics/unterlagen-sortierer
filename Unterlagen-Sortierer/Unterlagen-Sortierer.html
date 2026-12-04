@@ -252,8 +252,18 @@ dialog.split::backdrop { background: rgba(0, 0, 0, .45); }
 .dlgbody { padding: 14px 22px; overflow: auto; max-height: calc(90vh - 170px); }
 .dlgbody .hint { margin: 0 0 12px; }
 .pages { display: flex; flex-wrap: wrap; align-items: flex-start; row-gap: 16px; }
-.page { width: 168px; text-align: center; position: relative; }
-.page img { width: 152px; max-height: 214px; object-fit: contain; background: #fff; border: 1px solid var(--line); border-radius: 2px; cursor: zoom-in; }
+.page { width: calc(var(--cardw, 152px) + 16px); text-align: center; position: relative; }
+.page img {
+  width: var(--cardw, 152px); max-height: calc(var(--cardw, 152px) * 1.41); object-fit: contain;
+  background: #fff; border: 1px solid var(--line); border-radius: 2px; cursor: zoom-in;
+  transition: transform .12s ease, box-shadow .12s ease;
+}
+/* Beim Überfahren wächst die Seite – rein optisch (transform), das Raster bleibt stabil */
+.page:hover { z-index: 5; }
+.page img:hover { transform: scale(1.45); box-shadow: 0 8px 28px rgba(0, 0, 0, .3); }
+@media (prefers-reduced-motion: reduce) { .page img { transition: none; } }
+.sizebtns { margin-left: auto; display: flex; gap: 6px; }
+.sizebtns .btn { padding: 2px 11px; font-size: 15px; line-height: 1.4; }
 .page .pno { display: block; font-size: 12px; color: var(--muted); margin-top: 3px; }
 .page .skippage {
   position: absolute; top: 4px; right: 10px; font-size: 11.5px; border: 1px solid var(--line); border-radius: 2px;
@@ -442,7 +452,11 @@ dialog.help { width: min(760px, 94vw); }
 </dialog>
 
 <dialog class="split" id="splitdlg" aria-label="Datei teilen">
-  <div class="dlghead"><h2>Sortieren und teilen</h2><span class="file" id="splitname"></span></div>
+  <div class="dlghead"><h2>Sortieren und teilen</h2><span class="file" id="splitname"></span>
+    <span class="sizebtns">
+      <button class="btn" id="pgsmaller" title="Seiten kleiner anzeigen" aria-label="Seiten kleiner anzeigen">−</button>
+      <button class="btn" id="pgbigger" title="Seiten größer anzeigen" aria-label="Seiten größer anzeigen">+</button>
+    </span></div>
   <div class="dlgbody">
     <p class="hint">Jede Seite wird gelesen und einem Dokumenttyp zugeordnet. Trennstellen werden vorgeschlagen –
       klicken Sie zwischen zwei Seiten, um eine Trennstelle zu setzen oder zu entfernen. Seiten lassen sich mit der
@@ -488,7 +502,9 @@ dialog.help { width: min(760px, 94vw); }
     <ul class="knows">
       <li><strong>Sortieren und teilen …</strong> (an jeder mehrseitigen PDF): Seiten ansehen, mit der Maus
         umsortieren, Trennstellen anklicken, „drehen“ je Seite, „Nach Dokumenttyp bündeln“ schiebt
-        Zusammengehöriges zusammen. Leere Rückseiten werden erkannt und weggelassen.</li>
+        Zusammengehöriges zusammen. Leere Rückseiten werden erkannt und weggelassen.
+        Die Knöpfe − / + oben rechts machen die Seitenkarten kleiner oder größer;
+        beim Überfahren mit der Maus wächst die Seite zum Lesen.</li>
       <li><strong>Zusammenführen:</strong> Zeilen ankreuzen → „… Dateien zusammenführen“ in der Leiste.
         Ein Fenster zeigt Reihenfolge, „weglassen“ und den Namensvorschlag, bevor etwas passiert.</li>
       <li><strong>KI-Assistent (über die Zwischenablage):</strong> In der Vorschau kopieren „Text kopieren“ und
@@ -2149,6 +2165,19 @@ function init() {
   if (R.sortierauftrag) { $("#sortcopy").onclick = () => copySortAuftrag($("#sortcopy")); $("#sortpaste").onclick = pasteSortAntwort; }
   else { $("#sortcopy").classList.add("hidden"); $("#sortpaste").classList.add("hidden"); }
   $("#splitcancel").onclick = closeSplit;
+  // Seitengröße im Karten-Raster (gilt für Teilen UND Zusammenführen, gemerkt als Programmeinstellung)
+  const KARTEN = [112, 152, 200, 260];
+  let karteIdx = Math.max(0, KARTEN.indexOf(+store.get("karte", "152")));
+  const setKarte = (i) => {
+    karteIdx = Math.min(KARTEN.length - 1, Math.max(0, i));
+    document.documentElement.style.setProperty("--cardw", KARTEN[karteIdx] + "px");
+    store.set("karte", String(KARTEN[karteIdx]));
+    $("#pgsmaller").disabled = karteIdx === 0;
+    $("#pgbigger").disabled = karteIdx === KARTEN.length - 1;
+  };
+  setKarte(karteIdx);
+  $("#pgsmaller").onclick = () => setKarte(karteIdx - 1);
+  $("#pgbigger").onclick = () => setKarte(karteIdx + 1);
   $("#splitdlg").addEventListener("cancel", (e) => {
     // Esc schließt zuerst nur die Vergrößerung, erst der zweite Esc den Dialog
     if (!$("#zoom").classList.contains("hidden")) { e.preventDefault(); $("#zoom").classList.add("hidden"); return; }
