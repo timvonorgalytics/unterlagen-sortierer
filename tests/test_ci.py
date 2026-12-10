@@ -22,7 +22,7 @@ async def main():
         P.check("Akzentwort in Primärfarbe", await pg.evaluate("getComputedStyle(document.querySelector('.empty h2 em')).color") == rgb(prim))
         P.check("Aktionsknopf in Textfarbe (Website-Stil)", await pg.evaluate("getComputedStyle(document.querySelector('#pick')).backgroundColor") == rgb(text))
         P.check("Textfarbe aus marke.js", await pg.evaluate("getComputedStyle(document.body).color") == rgb(text))
-        P.check("Firmenname im Kopf", firma in await pg.inner_text(".brand"))
+        P.check("Firmenname im Kopf", firma.lower() in (await pg.inner_text(".brand")).lower())
         await pg.set_input_files("#filepick", DOCS)
         await pg.wait_for_function("state.items.length && !state.busy", timeout=240000)
         await pg.screenshot(path=str(shots / "hell.png"))

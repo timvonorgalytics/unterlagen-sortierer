@@ -374,7 +374,7 @@ dialog.help { width: min(760px, 94vw); }
 <header class="top">
   <div class="brand">
     <span class="logo" id="logo"></span>
-    <div><h1 id="produkt">Unterlagen-Sortierer</h1><span class="by" id="firma">von Orgalytics</span></div>
+    <div><h1 id="produkt">Unterlagen-Sortierer</h1><span class="by" id="firma">ein Produkt von ORGALYTICS</span></div>
   </div>
   <span class="safe" title="Alles wird auf diesem Rechner verarbeitet. Es werden keine Daten übertragen."
     aria-label="Alles wird auf diesem Rechner verarbeitet. Es werden keine Daten übertragen." tabindex="0">
@@ -2388,7 +2388,7 @@ function applyBrand() {
   const map = { primaer: "--brand", text: "--brand-ink", grau: "--brand-muted", linie: "--brand-line" };
   for (const k in map) if (/^#[0-9a-f]{3,8}$/i.test(f[k] || "")) st.setProperty(map[k], f[k]);
   if (M.produkt) { $("#produkt").textContent = M.produkt; }
-  $("#firma").textContent = M.firma ? "von " + M.firma : "";
+  $("#firma").textContent = M.firma ? "ein Produkt von " + M.firma.toUpperCase() : "";
   document.title = [M.produkt, M.firma].filter(Boolean).join(" – ");
   if (M.logoSvg && /^\s*<svg[\s>]/i.test(M.logoSvg)) {
     const doc = new DOMParser().parseFromString(M.logoSvg, "image/svg+xml");
