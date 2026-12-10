@@ -2,6 +2,18 @@
 
 Alle nennenswerten Änderungen am Unterlagen-Sortierer werden hier festgehalten.
 
+## 1.10.2 – 2026-12-10
+
+- **Begriff merken bestätigt sich jetzt sichtbar:** Nach dem Merken
+  zeigt der Knopf in der Vorschau kurz „Gemerkt ✓“. Vorher landete die
+  Bestätigung in der Statuszeile hinter der Vorschau – unsichtbar, was
+  wie „es passiert nichts“ aussah, obwohl die Sammlung korrekt im
+  gewählten Ordner lag.
+- **Rettungsweg:** Lässt sich der gewählte Ordner nicht beschreiben
+  (z. B. Citrix-/Edge-Richtlinie), wandert die komplette
+  Sitzungs-Sammlung automatisch in den Download-Ordner. Scheitert auch
+  das, steht der Fehler sichtbar im Dialog.
+
 ## 1.10.1 – 2026-12-10
 
 - **Begriff merken ohne Ordnerzugriff verbessert:** Bisher lud jedes
