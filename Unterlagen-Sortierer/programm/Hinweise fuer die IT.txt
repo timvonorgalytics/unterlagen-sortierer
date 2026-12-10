@@ -15,6 +15,17 @@ TECHNIK
   - Gespeichert wird im Browser nur: Dateinamen-Muster, Ablageart,
     Seitenanzahl. Keine Dokumentinhalte, keine Namen.
 
+ONLINE-VARIANTE
+---------------
+Dasselbe Programm ist unter https://unterlagen-sortierer.vercel.app
+erreichbar. Auch dort verarbeitet der Browser alles lokal; der Server
+liefert ausschliesslich die Programmdateien aus und erhaelt keine
+Dokumente, Namen oder Inhalte (automatisiert getestet: null
+Netzanfragen ueber das Laden der eigenen Dateien hinaus). Der Betreiber
+des Hostings (Vercel) sieht - wie jeder Webserver - technische
+Zugriffsdaten wie IP-Adressen. Wer das vermeiden will, nutzt das ZIP
+oder hostet den entpackten Ordner im eigenen Intranet (siehe oben).
+
 DATENSCHUTZ
   - Es findet keine Datenübertragung statt. Die Anwendung enthält keine
     Netzwerkaufrufe außer dem Laden der eigenen Dateien vom Datenträger.

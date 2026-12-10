@@ -291,6 +291,16 @@ Beispiel-Scans durchspielen (der echte Ordner-Dialog lässt sich nicht automatis
 `bash tools/release_bauen.sh` → führt alle Tests aus, setzt CRLF, prüft .bat auf ASCII, kopiert die
 Beispiel-Scans und erstellt `dist/Unterlagen-Sortierer_<VERSION>.zip`. Vorher `VERSION` hochzählen.
 
+**Online-Version (seit 10.12.2026, Tims Vorgabe: immer ZIP UND online):** Nach jedem Release
+zusätzlich `bash tools/online_stellen.sh --prod` → stellt denselben Stand auf
+<https://unterlagen-sortierer.vercel.app> (Vercel-Projekt `unterlagen-sortierer`, Konto
+timvonorgalytics; einmalige Verknüpfung per `npx vercel link`, Login-Stand mit
+`npx vercel whoami` prüfbar). Das Skript baut `dist/online/` (ZIP-Stand + `index.html`-Kopie
++ `vercel.json` mit `Cache-Control: no-cache` für `programm/*` – sonst kommen Regel-Updates
+verspätet an). Ohne `--prod` entsteht ein Vorschau-Deploy. GitHub Pages ist bewusst NICHT der
+Weg: Tims Token hat keinen `workflow`-Scope (Push auf .github/workflows wird abgelehnt) und
+Pages kann keine Header setzen; der Workflow-Entwurf liegt im Scratchpad, falls der Scope kommt.
+
 ## Kunden-Varianten
 
 Anderes Design: nur `marke.js` tauschen. Andere Dokumenttypen: nur `regeln.js`. Das Programm selbst bleibt

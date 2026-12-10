@@ -32,6 +32,12 @@ direkt per Drag & Drop in die eAkte ziehen, wo der Dateiname sofort sagt, was dr
 
 ## Schnellstart
 
+**Ohne Installation:** Die aktuelle Version läuft auch direkt im Browser unter
+**<https://unterlagen-sortierer.vercel.app>** — die Verarbeitung bleibt dabei genauso
+vollständig auf dem eigenen Rechner, der Server liefert nur die Programmdateien aus.
+
+Oder als ZIP:
+
 1. Das aktuelle Release-ZIP herunterladen und entpacken.
 2. **Doppelklick auf `Unterlagen-Sortierer.html`** — die einzige Datei im obersten
    Ordner. Öffnet sich dabei nicht Edge oder Chrome, liegen in `programm/` zwei
