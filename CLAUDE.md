@@ -165,7 +165,7 @@ cachte sonst programm/*.js trotz Reload); gestartet über launch.json im ELTERN-
   (`copyPages` mit beliebiger Index-Folge); 1 Abschnitt + umsortiert/bereinigt → „Sortiert
   speichern“/eine Datei (`_sortiert`/`_bereinigt`). Original bleibt unverändert, wird abgewählt.
   `analyse()`/`backgroundScan()` setzen `item.multiHint` → gelber Hinweis in der Typ-Spalte
-  (Seiten-Klassifikationen cached `surePageTypes()`, denn `reanalyseAll()` feuert je Tastendruck).
+  (Seiten-Klassifikationen cached `surePageTypes()` – analyse()/backgroundScan() fragen sie mehrfach ab).
   Die Zoom-Ansicht `#zoom` liegt IM `<dialog>` – ein Element außerhalb kann den modalen Top-Layer
   nie überdecken (so war der Zoom unsichtbar); Esc schließt erst den Zoom, dann den Dialog
   (`cancel`-Handler mit `preventDefault`).

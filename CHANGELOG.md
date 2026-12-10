@@ -2,6 +2,27 @@
 
 Alle nennenswerten Änderungen am Unterlagen-Sortierer werden hier festgehalten.
 
+## 1.11.0 – 2026-12-10
+
+Code-Review übers ganze Programm (8 Befunde, alle behoben) als Vorarbeit
+für v2.0:
+
+- **Sicherheit:** CSV-Werte, die Excel als Formel deuten würde
+  (=, +, -, @ am Anfang), werden im Protokoll und in den
+  Begriffs-Vorschlägen entschärft.
+- **Protokoll:** Der Dateiname ist jetzt sekundengenau – zwei
+  Speicherdurchgänge in derselben Minute überschreiben sich nicht mehr.
+- **„Alle“-Haken:** Bei aktivem Filter „Nur zu prüfende anzeigen“
+  schaltet er nur noch die sichtbaren Zeilen um.
+- Ein gezogener, nicht lesbarer Ordner meldet sich jetzt sichtbar,
+  statt still zu scheitern.
+- {Datum} übernimmt keine unmöglichen Daten mehr (z. B. 31.02.).
+- Kleinigkeiten: Pfeiltasten-Sprung aus Fehler-Zeilen behoben,
+  Variablen-Verschattung aufgelöst, tote Zeilen entfernt.
+- Außerdem seit 1.10.2: Die aktuelle Version läuft ohne Installation
+  unter https://unterlagen-sortierer.vercel.app (gleicher Stand wie
+  das ZIP, Verarbeitung weiterhin komplett im Browser).
+
 ## 1.10.2 – 2026-12-10
 
 - **Begriff merken bestätigt sich jetzt sichtbar:** Nach dem Merken

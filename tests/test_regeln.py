@@ -63,6 +63,11 @@ async def main():
             r = await pg.evaluate("(t) => classify(t)", text)
             ok = r["type"] == typ and (r["sure"] == sure)
             P.check(desc, ok, f"→ {json.dumps(r, ensure_ascii=False)[:120]}")
+        # findDate: echte Daten ja, unmögliche (31.02.) nein
+        P.check("findDate nimmt echte Daten", await pg.evaluate("findDate('Bescheid vom 28.02.2026')") == "2026-02-28")
+        P.check("findDate verwirft den 31.02.", await pg.evaluate("findDate('Bescheid vom 31.02.2026')") == "")
+        # CSV-Werte, die Excel als Formel deuten würde, werden entschärft
+        P.check("csvLine entschärft Formel-Werte", await pg.evaluate("csvLine(['=1+1'])") == "\"'=1+1\"")
         # Drag & Drop: eine Datei aufs Fenster ziehen landet in der Liste
         n = await pg.evaluate("""async () => {
             const dt = new DataTransfer();
