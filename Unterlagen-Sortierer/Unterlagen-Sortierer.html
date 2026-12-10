@@ -2269,7 +2269,7 @@ function init() {
   const heute = new Date(), p2 = (n) => String(n).padStart(2, "0");
   $("#eingang").value = `${heute.getFullYear()}-${p2(heute.getMonth() + 1)}-${p2(heute.getDate())}`;
   $("#eingang").onchange = () => state.items.forEach(updatePreview);
-  $("#stempel").checked = store.get("stempel", "0") === "1";
+  $("#stempel").checked = store.get("stempel", "1") === "1";   // Standard AN (Gruppenwunsch 10.12.2026)
   $("#stempel").onchange = () => store.set("stempel", $("#stempel").checked ? "1" : "0");
   $("#protokoll").checked = store.get("protokoll", "0") === "1";
   $("#protokoll").onchange = () => store.set("protokoll", $("#protokoll").checked ? "1" : "0");

@@ -177,7 +177,8 @@ DATEINAME ANPASSEN
 EINGANGSDATUM UND EINGANGSSTEMPEL
   Das Feld "Eingang" ist mit dem heutigen Datum vorbelegt und lässt
   sich ändern (z. B. beim Nacharbeiten eines älteren Stapels).
-  Mit dem Haken "Eingangsstempel auf die Kopien" setzt das Programm
+  Mit dem Haken "Eingangsstempel auf die Kopien" (ab Werk gesetzt,
+  die Wahl wird gemerkt) setzt das Programm
   "Eingang: TT.MM.JJJJ" in Rot oben rechts auf die erste Seite jeder
   gespeicherten Kopie - wie ein klassischer Eingangsstempel, auch auf
   Fotos und richtig gelegen auf gedrehten Seiten. Die Originale

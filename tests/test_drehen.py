@@ -3,7 +3,7 @@ gedrehtes Speichern, Vorschau im Ordnermodus, Zoom im Teilen-Dialog."""
 import asyncio, io
 from playwright.async_api import async_playwright
 from pypdf import PdfReader
-from _gemeinsam import APP, DOCS, DOCS_DIR, Pruefer, speichere_downloads
+from _gemeinsam import APP, DOCS, DOCS_DIR, Pruefer, speichere_downloads, STEMPEL_AUS
 P = Pruefer("Drehen")
 GEDREHT = str(DOCS_DIR / "extra" / "Scan_Gedreht.pdf")
 def rotation(raw):
@@ -13,6 +13,7 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
         pg = await b.new_page(accept_downloads=True, viewport={"width": 1440, "height": 1000})
+        await pg.add_init_script(STEMPEL_AUS)
         errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
 
         # A) Automatische Dreh-Erkennung: um 90 Grad verdrehter Scan wird trotzdem erkannt

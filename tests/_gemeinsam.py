@@ -8,6 +8,11 @@ APP = (PROG / "Unterlagen-Sortierer.html").as_uri()
 DOCS_DIR = ROOT / "tests" / "testdocs"
 DOCS = sorted([str(p) for p in DOCS_DIR.glob("*.pdf")] + [str(p) for p in DOCS_DIR.glob("*.jpg")])
 
+# Der Eingangsstempel ist im Programm standardmäßig AN; die Tests vergleichen aber
+# Inhalte/Größen ungestempelter Kopien. Darum schalten sie ihn per Init-Script aus;
+# test_drehen setzt den Haken für seine Stempel-Prüfung selbst.
+STEMPEL_AUS = "try { localStorage.setItem('us.stempel', '0') } catch (e) {}"
+
 async def speichere_downloads(pg, timeout=120000):
     """Klickt auf „Speichern“ und sammelt die Einzel-Downloads: Dateiname → Inhalt (Bytes).
     Hakt „Protokoll ablegen“ an (Standard ist aus), damit die Tests das Protokoll prüfen können."""

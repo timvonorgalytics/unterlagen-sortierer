@@ -2,7 +2,7 @@
 und „Neue Dateien einlesen“ (erledigte Zeilen verschwinden, nur neue Dateien kommen dazu)."""
 import asyncio, subprocess, os, time
 from playwright.async_api import async_playwright
-from _gemeinsam import ROOT, DOCS_DIR, Pruefer, speichere_downloads
+from _gemeinsam import ROOT, DOCS_DIR, Pruefer, speichere_downloads, STEMPEL_AUS
 
 P = Pruefer("Mehrkunden")
 PORT = 8766
@@ -25,7 +25,7 @@ async def main():
     time.sleep(1)
     try:
         async with async_playwright() as p:
-            b = await p.chromium.launch(); ctx = await b.new_context(accept_downloads=True); await ctx.add_init_script(MOCK)
+            b = await p.chromium.launch(); ctx = await b.new_context(accept_downloads=True); await ctx.add_init_script(MOCK); await ctx.add_init_script(STEMPEL_AUS)
             pg = await ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
             pg.on("dialog", lambda d: asyncio.ensure_future(d.accept()))
 

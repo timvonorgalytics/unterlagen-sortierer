@@ -1,7 +1,7 @@
 """Erkennung (Typ + Name) ohne und mit Vorgabe sowie Einzel-Downloads – Programm direkt von der Festplatte (file://) geöffnet."""
 import asyncio
 from playwright.async_api import async_playwright
-from _gemeinsam import APP, DOCS, DOCS_DIR, Pruefer, speichere_downloads
+from _gemeinsam import APP, DOCS, DOCS_DIR, Pruefer, speichere_downloads, STEMPEL_AUS
 
 TYP = {"Foto_Ausweis.jpg": "Ausweis", "Rentenanpassung_digital.pdf": "DRV", "Scan_0001.pdf": "Antrag",
        "Scan_0002.pdf": "KTA", "Scan_0003.pdf": "MV", "Scan_0004.pdf": "DRV",
@@ -26,6 +26,7 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
         pg = await b.new_page(accept_downloads=True, viewport={"width": 1440, "height": 1100})
+        await pg.add_init_script(STEMPEL_AUS)
         errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
         # 0) Standard ab Werk: KEINE Namenserkennung – Spalten versteckt, Name kommt aus der Leiste
         await pg.goto(APP)

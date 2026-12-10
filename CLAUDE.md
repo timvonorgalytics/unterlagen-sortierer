@@ -89,7 +89,8 @@ cachte sonst programm/*.js trotz Reload); gestartet über launch.json im ELTERN-
   `mergeSelected` drehen über `turnPage()` direkt beim Erzeugen, die neuen Dateien gelten als
   gerade (`pageRot` = 0). Das Original bleibt IMMER unangetastet.
 - **Eingang:** Feld `#eingang` (type=date, vorbelegt mit heute, NICHT gespeichert) → Baustein
-  `{Eingang}` in `buildName()`. Haken `#stempel` (localStorage `us.stempel`) → `stampText()`
+  `{Eingang}` in `buildName()`. Haken `#stempel` (localStorage `us.stempel`, Standard AN seit
+  10.12.2026 – die Speicher-Tests schalten ihn per `STEMPEL_AUS`-Init-Script aus) → `stampText()`
   „Eingang: TT.MM.JJJJ“; `stampPdfPage()` legt den Text oben rechts in ANSICHTSLAGE – bei
   /Rotate 90/180/270 werden Position und Textdrehung je Fall umgerechnet (Tabelle im Code,
   nicht „vereinfachen“: pdf-lib-Koordinaten sind unrotiert).

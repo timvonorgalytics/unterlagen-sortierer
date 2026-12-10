@@ -1,7 +1,7 @@
 """Teilen von Stapel-Scans (mehrere Dokumente in einer PDF) und Zusammenführen mehrerer Dateien."""
 import asyncio, base64
 from playwright.async_api import async_playwright
-from _gemeinsam import APP, DOCS_DIR, Pruefer, speichere_downloads
+from _gemeinsam import APP, DOCS_DIR, Pruefer, speichere_downloads, STEMPEL_AUS
 
 P = Pruefer("Teilen/Zusammenführen")
 PAGECOUNT = """async (b64) => { const d = await pdfjsLib.getDocument({ data: Uint8Array.from(atob(b64), c => c.charCodeAt(0)) }).promise;
@@ -11,6 +11,7 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
         pg = await b.new_page(accept_downloads=True, viewport={"width": 1440, "height": 1100})
+        await pg.add_init_script(STEMPEL_AUS)
         errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
         pg.on("dialog", lambda d: asyncio.ensure_future(d.accept()))
 
