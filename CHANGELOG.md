@@ -2,6 +2,31 @@
 
 Alle nennenswerten Änderungen am Unterlagen-Sortierer werden hier festgehalten.
 
+## 1.10.0 – 2026-12-10
+
+Vierter Hackathon-Stand: Rückmeldungen der Projektgruppe aus dem
+Praxistest umgesetzt.
+
+- **Ablage angepasst:** Die fertigen Kopien liegen jetzt unter
+  „Umbenannt\Nachname, Vorname“; die Originale weiterhin unter
+  „Archiv\Nachname, Vorname“.
+- **Protokoll optional:** Die Protokoll-Datei wird nur noch geschrieben,
+  wenn unten „Protokoll ablegen“ angehakt ist (Standard: aus, die Wahl
+  wird gemerkt). Sie liegt im Ordner „Umbenannt“.
+- **Eingangsstempel ab Werk an:** Der Haken „Eingangsstempel auf die
+  Kopien“ ist standardmäßig gesetzt.
+- **Lernmodus „Begriff merken“:** Neuer Knopf in der Dokument-Vorschau.
+  Dokumenttyp wählen, verräterische Wörter anklicken (nebeneinander
+  angeklickte werden zu einer Wortgruppe) – gesammelt wird nur
+  Zeitpunkt + Dokumenttyp + Begriff in „Begriffs-Vorschläge.csv“ im
+  gewählten Ordner. Die Key-User übernehmen die Begriffe gesammelt in
+  programm/regeln.js (Anleitung steht dort im Kopf).
+- **Neue Dokumenttypen:** KI (Anlage Kind unter 15 Jahren in der
+  Bedarfsgemeinschaft), Fiktionsbescheinigung (§ 81 AufenthG) und
+  Brief (bewusst nur von Hand wählbar).
+- Zusammenführen von Fotos (JPG/PNG) zu einer PDF war bereits enthalten
+  und ist jetzt zusätzlich live verifiziert.
+
 ## 1.9.0 – 2026-12-04
 
 Dritter Zwischenstand aus dem V2-Hackathon: neue Ablage-Struktur und
