@@ -2284,8 +2284,25 @@ async function saveLearn() {
       setStatus(`${begriffe.length} ${begriffe.length === 1 ? "Begriff" : "Begriffe"} für „${typ}“ gemerkt – die neueste „${name}“ im Download-Ordner enthält alle ${lernSammlung.length} Begriffe dieser Sitzung (ältere Dateien können weg).`);
     }
     $("#lerndlg").close();
+    // Die Statuszeile liegt hinter der Vorschau - Erfolg darum zusätzlich am Knopf zeigen
+    const kb = $("#pvlearn"); kb.textContent = "Gemerkt ✓";
+    setTimeout(() => { kb.textContent = "Begriff merken …"; }, 2000);
   } catch (e) {
-    console.error(e); setStatus("Die Begriffe konnten nicht gespeichert werden: " + (e && e.message || e), undefined, true);
+    console.error(e);
+    // Rettungsweg: Lässt sich der Ordner nicht beschreiben (z. B. Citrix-Richtlinie),
+    // wandert die komplette Sitzungs-Sammlung stattdessen in den Download-Ordner.
+    try {
+      downloadBlob(name, new Blob(["\ufeff" + kopf + "\r\n" + lernSammlung.join("\r\n") + "\r\n"], { type: "text/csv" }));
+      $("#lerndlg").close();
+      const kb = $("#pvlearn"); kb.textContent = "Gemerkt ✓ (Download)";
+      setTimeout(() => { kb.textContent = "Begriff merken …"; }, 2500);
+      setStatus(`Der Ordner ließ sich nicht beschreiben – „${name}“ mit allen ${lernSammlung.length} Begriffen dieser Sitzung liegt stattdessen im Download-Ordner.`);
+    } catch (e2) {
+      console.error(e2);
+      // Fehler IM Dialog zeigen (die Statuszeile wäre von der Vorschau verdeckt); Dialog bleibt offen
+      $("#lerninfo").textContent = "Speichern fehlgeschlagen: " + (e && e.message || e);
+      setStatus("Die Begriffe konnten nicht gespeichert werden: " + (e && e.message || e), undefined, true);
+    }
   }
 }
 

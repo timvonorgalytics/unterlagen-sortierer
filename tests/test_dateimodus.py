@@ -111,6 +111,21 @@ async def main():
         csv = open(await downloads[-1].path(), "rb").read().decode("utf-8-sig")
         P.check("Neueste Sammlung enthält alle Begriffe der Sitzung",
                 csv.startswith('"Zeitpunkt"') and len([z for z in csv.strip().splitlines() if z]) == 3, csv[:200])
+        # Rettungsweg: Ordner vorhanden, aber nicht beschreibbar (z. B. Citrix) -> Download der ganzen Sammlung
+        await pg.evaluate("state.dir = { getFileHandle: () => { throw new Error('Schreiben verboten (Test)') } }")
+        await pg.click("button.thumbbox")
+        await pg.wait_for_selector("#pvlearn", state="visible")
+        await pg.click("#pvlearn")
+        await pg.wait_for_function("document.querySelector('#lerndlg').open")
+        await pg.evaluate("[...document.querySelectorAll('#lerntext .tok')].slice(6, 9).forEach(t => t.click())")
+        await pg.click("#lernok")
+        await pg.wait_for_function("!document.querySelector('#lerndlg').open")
+        await pg.keyboard.press("Escape")
+        await pg.wait_for_timeout(500)
+        await pg.evaluate("state.dir = null")
+        csv2 = open(await downloads[-1].path(), "rb").read().decode("utf-8-sig")
+        P.check("Rettungsweg bei Schreibfehler: Download mit ganzer Sammlung",
+                len(downloads) == 3 and len([z for z in csv2.strip().splitlines() if z]) == 4, csv2[:200])
         P.check("Keine JS-Fehler", not errs, errs[:3])
         await b.close()
     P.ende()
