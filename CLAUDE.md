@@ -303,7 +303,8 @@ Beispiel-Scans und erstellt `dist/Unterlagen-Sortierer_<VERSION>.zip`. Vorher `V
 
 **Online-Version (seit 10.12.2026, Tims Vorgabe: immer ZIP UND online):** Nach jedem Release
 zusätzlich `bash tools/online_stellen.sh --prod` → stellt denselben Stand auf
-<https://unterlagen-sortierer.vercel.app> (Vercel-Projekt `unterlagen-sortierer`, Konto
+<https://unterlagen-sortierer.orgalytics.de> (eigene Domain seit v2.0.0, 10.12.2026;
+Zweitadresse unterlagen-sortierer.vercel.app; Vercel-Projekt `unterlagen-sortierer`, Konto
 timvonorgalytics; einmalige Verknüpfung per `npx vercel link`, Login-Stand mit
 `npx vercel whoami` prüfbar). Das Skript baut `dist/online/` (ZIP-Stand + `index.html`-Kopie
 + `vercel.json` mit `Cache-Control: no-cache` für `programm/*` – sonst kommen Regel-Updates

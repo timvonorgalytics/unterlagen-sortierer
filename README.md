@@ -33,7 +33,7 @@ direkt per Drag & Drop in die eAkte ziehen, wo der Dateiname sofort sagt, was dr
 ## Schnellstart
 
 **Ohne Installation:** Die aktuelle Version läuft auch direkt im Browser unter
-**<https://unterlagen-sortierer.vercel.app>** — die Verarbeitung bleibt dabei genauso
+**<https://unterlagen-sortierer.orgalytics.de>** — die Verarbeitung bleibt dabei genauso
 vollständig auf dem eigenen Rechner, der Server liefert nur die Programmdateien aus.
 
 Oder als ZIP:

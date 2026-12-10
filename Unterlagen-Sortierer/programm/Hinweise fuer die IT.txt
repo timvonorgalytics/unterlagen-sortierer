@@ -17,7 +17,7 @@ TECHNIK
 
 ONLINE-VARIANTE
 ---------------
-Dasselbe Programm ist unter https://unterlagen-sortierer.vercel.app
+Dasselbe Programm ist unter https://unterlagen-sortierer.orgalytics.de
 erreichbar. Auch dort verarbeitet der Browser alles lokal; der Server
 liefert ausschliesslich die Programmdateien aus und erhaelt keine
 Dokumente, Namen oder Inhalte (automatisiert getestet: null
