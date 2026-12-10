@@ -443,10 +443,10 @@ dialog.help { width: min(760px, 94vw); }
 <main class="list" id="list">
   <div class="empty" id="empty">
     <h2>Unterlagen <em>wirksam</em> sortieren.</h2>
-    <p>Mit dem Unterlagen-Sortierer liest du Scans, Dokumente und E-Mail-Anhänge ein, sortierst,
-      trennst und verbindest sie, lässt den Dokumenttyp automatisch erkennen – und legst alles
-      eAkte-fertig benannt ab. Den ausgelesenen Text nutzt du mit einem Klick in deiner eigenen,
-      datenschutzkonformen KI – etwa zum Prüfen oder Sortieren der Unterlagen.
+    <p>Mit dem Unterlagen-Sortierer liest du Scans, Dokumente und E-Mail-Anhänge ein und sortierst,
+      trennst und verbindest sie. Du lässt den Dokumenttyp automatisch erkennen und legst alles
+      „eAkte“-fertig benannt ab. Den ausgelesenen Text nutzt du mit einem Klick in deiner eigenen,
+      datenschutzkonformen KI. Zum Beispiel zum Prüfen oder Sortieren der Unterlagen.
       Gemacht für Service-Points und Sachbearbeitung in der SGB-II-Verwaltung.</p>
     <p class="sub">Starte, indem du deine Scans in dieses Fenster ziehst – oder wähle den Scan-Ordner.</p>
     <div class="emptybtns">
@@ -1184,14 +1184,15 @@ function initDrop() {
 }
 function pickFiles(files) {
   const items = [...files].filter((f) => EXT.test(f.name)).map((f) => ({ name: f.name, file: f }));
-  if (state.dir) {
-    // Es gibt schon einen Stammordner: zugezogene Dateien ERGÄNZEN die Liste.
-    // Gespeichert werden sie später in den Stammordner; ihre Originale bleiben, wo sie sind.
+  if (state.dir || state.items.length) {
+    // Es gibt schon eine Liste (Stammordner oder Einzeldateien): weitere Dateien ERGÄNZEN sie.
+    // Mit Stammordner werden sie später dorthin gespeichert; ihre Originale bleiben, wo sie sind.
     const have = new Set(state.items.map((i) => (i.originalName || i.name).toLowerCase()));
     const add = items.filter((i) => !have.has(i.name.toLowerCase()) && !state.done.has(i.name.toLowerCase()));
-    add.forEach((it) => { it.extern = true; it.partInfo = "Per Drag & Drop hinzugefügt"; });
+    if (state.dir) add.forEach((it) => { it.extern = true; it.partInfo = "Per Drag & Drop hinzugefügt"; });
     if (!add.length) { setStatus("Diese Dateien stehen schon in der Liste."); return; }
     if (add.length < items.length) setStatus(`${items.length - add.length} ${items.length - add.length === 1 ? "Datei stand" : "Dateien standen"} schon in der Liste.`);
+    if (!state.dir) $("#folder").textContent = (state.items.length + add.length) + " Dateien ausgewählt";
     start(add, true);
     return;
   }

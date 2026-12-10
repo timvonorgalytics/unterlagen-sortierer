@@ -2,6 +2,36 @@
 
 Alle nennenswerten Änderungen am Unterlagen-Sortierer werden hier festgehalten.
 
+## 2.0.0 – 2026-12-10
+
+Die große Wording- und Design-Runde mit der Projektgruppe – der
+Unterlagen-Sortierer stellt sich neu vor:
+
+- **Neuer Startbildschirm:** eine große Ablagefläche. Der Hero-Text
+  (per Du) erklärt, was das Programm kann und für wen es gemacht ist –
+  inklusive KI-Vorteil (ausgelesenen Text mit einem Klick in der
+  eigenen, datenschutzkonformen KI nutzen). Darunter:
+  „DSGVO-konform: Alle Daten bleiben auf deinem Computer.“
+- **Aufgeräumter Einstieg:** Die Einstell-Zeile (Eingangsdatum,
+  Speichername) erscheint erst, wenn Unterlagen geladen sind;
+  Erklärungen stehen als Tooltip an den sprechenden Beschriftungen.
+- **Kopfzeile neu:** „Datenschutz“ erklärt Prinzip und
+  DSGVO-Einordnung samt Anbieter/Impressum (www.orgalytics.de);
+  „Download“ führt zum GitHub-Release und erklärt, dass das Programm
+  Open Source ist (MIT) und sich über regeln.js/marke.js anpassen
+  lässt; Hell/Dunkel ist ein kleines Icon; Firmenzeile
+  „ein Produkt von ORGALYTICS“.
+- **Hilfe umfassend:** beginnt mit dem Überblick (für wen, Formate
+  PDF/JPG/PNG mit Texterkennung, Browser-Hinweis).
+- **Dateinamen ab Werk im Fachverfahrens-Format:**
+  „Nachname, Vorname_Dokumenttyp“ – wie das Namensfeld und der
+  Personen-Ordner; ohne Vornamen bleibt kein Komma stehen.
+- **Safari/Firefox:** Der Hinweis zum Download-Ersatzweg steht als
+  zentrierter Kasten unter dem Uploadfenster und erklärt den Weg
+  zu Edge/Chrome.
+- **Behoben:** „Weitere Dateien“ ergänzt die Liste jetzt auch im
+  Dateimodus – vorher ersetzte sie die bereits geladenen Einträge.
+
 ## 1.11.0 – 2026-12-10
 
 Code-Review übers ganze Programm (8 Befunde, alle behoben) als Vorarbeit

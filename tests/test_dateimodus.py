@@ -42,6 +42,14 @@ async def main():
             "splitPersonName('Mustermann, Erika').nach === 'Mustermann' && splitPersonName('Mustermann, Erika').vor === 'Erika'"))
         P.check("Ohne Komma gilt alles als Nachname", await pg.evaluate(
             "splitPersonName('Meier').nach === 'Meier' && splitPersonName('Meier').vor === ''"))
+        # 0b) „Weitere Dateien" ERGÄNZT die Liste im Dateimodus (ersetzte sie früher)
+        await pg.set_input_files("#filepick", DOCS[1:2])
+        await pg.wait_for_function("state.items.length === 2 && !state.busy", timeout=240000)
+        P.check("Weitere Dateien ergänzen die Liste", await pg.evaluate("state.items.length") == 2)
+        P.check("Alte Zeile samt Namen bleibt erhalten", (await pg.evaluate("buildName(state.items[0])")).startswith("Fallname, Erika_"))
+        await pg.set_input_files("#filepick", DOCS[1:2])
+        await pg.wait_for_function("document.querySelector('#status').textContent.includes('stehen schon')", timeout=15000)
+        P.check("Doppelt gewählte Datei kommt nicht erneut in die Liste", await pg.evaluate("state.items.length") == 2)
         # A) mit eingeschalteter Erkennung: ohne Vorgabe
         for r in await run(pg):
             P.check(f"Typ {r['d']}", r['t'] == TYP[r['d']], f"→ {r['t']}")
