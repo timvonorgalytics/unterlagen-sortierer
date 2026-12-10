@@ -37,7 +37,7 @@ async def main():
         P.check("Standard: Name fehlt bis zur Eingabe", await pg.evaluate("rowState(state.items[0])[0]") == "miss")
         await pg.fill("#vName", "Fallname, Erika")
         await pg.click("#vApply")
-        P.check("Leisten-Name landet im Dateinamen", (await pg.evaluate("buildName(state.items[0])")).startswith("Fallname_Erika_"))
+        P.check("Leisten-Name landet im Dateinamen", (await pg.evaluate("buildName(state.items[0])")).startswith("Fallname, Erika_"))
         P.check("Ein Feld: „Nachname, Vorname“ wird getrennt", await pg.evaluate(
             "splitPersonName('Mustermann, Erika').nach === 'Mustermann' && splitPersonName('Mustermann, Erika').vor === 'Erika'"))
         P.check("Ohne Komma gilt alles als Nachname", await pg.evaluate(
@@ -46,7 +46,7 @@ async def main():
         for r in await run(pg):
             P.check(f"Typ {r['d']}", r['t'] == TYP[r['d']], f"→ {r['t']}")
             P.check(f"Name {r['d']}", r['n'] == PERS[r['d']], f"→ '{r['n']}' ({r['src']})")
-        P.check("Dateiname Antrag", any(r['neu'] == "Mustermann_Erika_Antrag.pdf" for r in await pg.evaluate(
+        P.check("Dateiname Antrag", any(r['neu'] == "Mustermann, Erika_Antrag.pdf" for r in await pg.evaluate(
             "state.items.map(i=>({neu:buildName(i)}))")))
         # B) Namensfeld oben wirkt erst per Knopf und nur auf markierte Zeilen
         await pg.fill("#vName", "Beispiel, Bea")
@@ -84,10 +84,10 @@ async def main():
         names = list(files)
         P.check("9 Dateien + Protokoll als Einzel-Downloads", len(names) == 10, names)
         P.check("Abgewählte Datei fehlt", not any("Ausweis" in n for n in names))
-        P.check("Person steht im Dateinamen", "Mustermann_Erika_KTA.pdf" in files
-                and any(n.startswith("Mustermann_Hans_") for n in names), names)
-        P.check("Doppelte Namen nummeriert", "Mustermann_Erika_KTA_2.pdf" in files, names)
-        P.check("Inhalt unverändert", files["Mustermann_Erika_Antrag.pdf"] == (DOCS_DIR / "Scan_0001.pdf").read_bytes())
+        P.check("Person steht im Dateinamen", "Mustermann, Erika_KTA.pdf" in files
+                and any(n.startswith("Mustermann, Hans_") for n in names), names)
+        P.check("Doppelte Namen nummeriert", "Mustermann, Erika_KTA_2.pdf" in files, names)
+        P.check("Inhalt unverändert", files["Mustermann, Erika_Antrag.pdf"] == (DOCS_DIR / "Scan_0001.pdf").read_bytes())
         log = [v for k, v in files.items() if k.startswith("Protokoll")][0].decode("utf-8-sig")
         P.check("Protokoll lesbar", "Originalname" in log and "Scan_0001.pdf" in log)
         # Schalter: Namenserkennung je Kunde abschaltbar (regeln.js → namenErkennen: false)

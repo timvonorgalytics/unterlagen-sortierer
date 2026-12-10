@@ -7,7 +7,7 @@
 Ein Offline-Werkzeug für Service Points in Verwaltungen (Sozialamt, Grundsicherung):
 Es liest eingescannte Antragsunterlagen (PDF/JPG/PNG), erkennt **Dokumenttyp** und
 **Person** und benennt die Dateien einheitlich um — z. B.
-`Scan_0001.pdf → Mustermann_Erika_Antrag.pdf`. Die so benannten Dateien lassen sich
+`Scan_0001.pdf → Mustermann, Erika_Antrag.pdf`. Die so benannten Dateien lassen sich
 direkt per Drag & Drop in die eAkte ziehen, wo der Dateiname sofort sagt, was drin ist.
 
 ![Übersicht mit geprüften Vorschlägen](docs/uebersicht.png)

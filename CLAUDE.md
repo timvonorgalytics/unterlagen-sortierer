@@ -2,7 +2,7 @@
 
 Offline-Programm für Verwaltungen (Sozialamt, Grundsicherung): liest eingescannte Unterlagen (PDF/JPG/PNG)
 aus einem Ordner, erkennt Dokumenttyp und Person und benennt die Dateien nach Muster um
-(`Mustermann_Erika_Kontoauszug.pdf`). Betreiber: Orgalytics. Kunden: Windows-PCs mit Edge, oft ohne
+(`Mustermann, Erika_Kontoauszug.pdf`). Betreiber: Orgalytics. Kunden: Windows-PCs mit Edge, oft ohne
 Adminrechte. Ausgeliefert als ZIP; Start per Doppelklick auf `Unterlagen-Sortierer.html` – die EINZIGE
 Datei auf oberster Ebene des Produkts (Leitsatz von Tim: Mitarbeitende dürfen nie raten müssen, was sie
 anklicken; es gibt keine Modi und keine Einstellungen, die der Service Point verstehen muss).

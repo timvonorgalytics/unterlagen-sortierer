@@ -4,8 +4,8 @@ UNTERLAGEN-SORTIERER
 Das Programm liest eingescannte Unterlagen (PDF, JPG, PNG), erkennt den
 Dokumenttyp und den Namen und benennt die Dateien einheitlich um, z. B.:
 
-    Scan_0001.pdf   ->   Mustermann_Erika_Antrag.pdf
-    Scan_0002.pdf   ->   Mustermann_Erika_KTA.pdf
+    Scan_0001.pdf   ->   Mustermann, Erika_Antrag.pdf
+    Scan_0002.pdf   ->   Mustermann, Erika_KTA.pdf
 
 Die Dokumenttypen tragen die im Team ueblichen Kuerzel (KTA, MB, KDU,
 WBA ...); der Knopf "Erkennungsregeln" erklaert jedes Kuerzel.

@@ -965,7 +965,7 @@ function buildName(item) {
   // Im Zusammenführen-Dialog von Hand vergebener Name: gilt fest, Muster greift nicht
   if (item.fixedName) return (String(item.fixedName).replace(/[<>:"/\\|?*\x00-\x1F]/g, "").trim().slice(0, 150) || "Dokument") + ext;
   const orig = item.name.replace(/\.[^.]+$/, "");
-  const muster = $("#muster").value.trim() || (R && R.dateiname) || "{Nachname}_{Vorname}_{Dokumenttyp}";
+  const muster = $("#muster").value.trim() || (R && R.dateiname) || "{Nachname}, {Vorname}_{Dokumenttyp}";
   let s = muster
     .replace(/\{Nachname\}/gi, clean(item.nachname) || "Unbekannt")
     .replace(/\{Vorname\}/gi, clean(item.vorname))
@@ -973,7 +973,8 @@ function buildName(item) {
     .replace(/\{Datum\}/gi, item.datum || "")
     .replace(/\{Eingang\}/gi, $("#eingang").value || "")
     .replace(/\{Original\}/gi, clean(orig));
-  s = s.replace(/[<>:"/\\|?*\x00-\x1F]/g, "").replace(/_{2,}/g, "_").replace(/-{2,}/g, "-").replace(/^[_\-. ]+|[_\-. ]+$/g, "");
+  // Ohne Vornamen darf aus "Nachname, _Typ" kein ", _" uebrig bleiben
+  s = s.replace(/[<>:"/\\|?*\x00-\x1F]/g, "").replace(/,\s*(?=[_\-.])/g, "").replace(/_{2,}/g, "_").replace(/-{2,}/g, "-").replace(/^[_\-,. ]+|[_\-,. ]+$/g, "");
   if (!s) s = clean(orig) || "Dokument";
   return s.slice(0, 150) + ext;
 }
@@ -2366,7 +2367,7 @@ function init() {
     setStatus("Hinweis: In diesem Browser (z. B. Safari oder Firefox) landen die fertigen Dateien im Download-Ordner. Für den vollen Funktionsumfang nutzen Sie bitte Microsoft Edge oder Google Chrome.", undefined, "note");
   }
   $("#tablewrap").classList.toggle("no-names", R.namenErkennen === false);
-  $("#muster").value = store.get("muster", R.dateiname || "{Nachname}_{Vorname}_{Dokumenttyp}");
+  $("#muster").value = store.get("muster", R.dateiname || "{Nachname}, {Vorname}_{Dokumenttyp}");
 
   for (const p of PLACEHOLDERS) {
     const b = document.createElement("button"); b.className = "chip"; b.type = "button"; b.textContent = p; b.title = p + " einfügen";

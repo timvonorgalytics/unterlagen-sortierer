@@ -39,8 +39,8 @@ async def main():
             P.check("Knopf Neue Dateien sichtbar", await pg.is_visible("#rescan"))
             await pg.click("#apply"); await pg.wait_for_function("!state.busy")
             fs = await pg.evaluate(LIST)
-            P.check("Erika-Unterordner", "Umbenannt/Mustermann, Erika/Mustermann_Erika_KTA.pdf" in fs, sorted(fs))
-            P.check("Hans-Unterordner", "Umbenannt/Mustermann, Hans/Mustermann_Hans_DRV.pdf" in fs, sorted(fs))
+            P.check("Erika-Unterordner", "Umbenannt/Mustermann, Erika/Mustermann, Erika_KTA.pdf" in fs, sorted(fs))
+            P.check("Hans-Unterordner", "Umbenannt/Mustermann, Hans/Mustermann, Hans_DRV.pdf" in fs, sorted(fs))
             P.check("Originale ins Archiv je Person", "Archiv/Mustermann, Erika/Scan_0002.pdf" in fs and "Scan_0002.pdf" not in fs, sorted(fs))
             P.check("Ohne Haken kein Protokoll", not any("Protokoll" in k for k in fs), sorted(fs))
 
@@ -69,8 +69,8 @@ async def main():
             await pg.check("#protokoll")
             await pg.click("#apply"); await pg.wait_for_function("!state.busy")
             fs = await pg.evaluate(LIST)
-            P.check("Externe Datei im Stammordner", "Umbenannt/Mustermann, Erika/Mustermann_Erika_KTA_2.pdf" in fs, sorted(fs))
-            P.check("Scan_0005 archiviert", any("Mustermann_Erika_KV" in k for k in fs) and "Archiv/Mustermann, Erika/Scan_0005.pdf" in fs, sorted(fs))
+            P.check("Externe Datei im Stammordner", "Umbenannt/Mustermann, Erika/Mustermann, Erika_KTA_2.pdf" in fs, sorted(fs))
+            P.check("Scan_0005 archiviert", any("Mustermann, Erika_KV" in k for k in fs) and "Archiv/Mustermann, Erika/Scan_0005.pdf" in fs, sorted(fs))
             logs = sorted(k for k in fs if k.startswith("Umbenannt/Protokoll_"))
             logtxt = await pg.evaluate("""async (n) => { const d = await (await navigator.storage.getDirectory()).getDirectoryHandle('scans');
                 const u = await d.getDirectoryHandle('Umbenannt');
@@ -84,10 +84,10 @@ async def main():
             await pg.wait_for_function("state.items.length === 2 && !state.busy", timeout=240000)
             files = await speichere_downloads(pg)
             names = list(files)
-            P.check("Einzel-Downloads je Person benannt", "Mustermann_Erika_KTA.pdf" in files
-                    and "Mustermann_Hans_DRV.pdf" in files, names)
+            P.check("Einzel-Downloads je Person benannt", "Mustermann, Erika_KTA.pdf" in files
+                    and "Mustermann, Hans_DRV.pdf" in files, names)
             log = [v for k, v in files.items() if k.startswith("Protokoll")][0].decode("utf-8-sig")
-            P.check("Neuer Name im Protokoll", "Mustermann_Erika_KTA.pdf" in log)
+            P.check("Neuer Name im Protokoll", "Mustermann, Erika_KTA.pdf" in log)
             P.check("Keine JS-Fehler", not errs, errs[:3])
             await b.close()
     finally:

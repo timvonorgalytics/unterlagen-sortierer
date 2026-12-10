@@ -110,9 +110,9 @@ async def main():
         files = await speichere_downloads(pg)
         names = list(files)
         P.check("2 Teile + Protokoll", len(names) == 3, names)
-        P.check("Antrag-PDF gespeichert", "Mustermann_Erika_Antrag.pdf" in files, names)
-        P.check("Kontoauszug-PDF gespeichert", "Mustermann_Erika_KTA.pdf" in files, names)
-        teil = files["Mustermann_Erika_Antrag.pdf"]
+        P.check("Antrag-PDF gespeichert", "Mustermann, Erika_Antrag.pdf" in files, names)
+        P.check("Kontoauszug-PDF gespeichert", "Mustermann, Erika_KTA.pdf" in files, names)
+        teil = files["Mustermann, Erika_Antrag.pdf"]
         P.check("Gültige PDF-Datei", teil[:5] == b"%PDF-")
         n = await pg.evaluate(PAGECOUNT, base64.b64encode(teil).decode())
         P.check("Teil hat 2 Seiten", n == 2, n)
@@ -130,7 +130,7 @@ async def main():
         await pg.click("#merge")   # öffnet den Zusammenführen-Dialog
         P.check("Dialog zeigt die Karten", await pg.evaluate("document.querySelector('#mergedlg').open && document.querySelectorAll('#mergecards .page').length === 2"))
         P.check("Mischtyp-Hinweis im Dialog", not await pg.evaluate("document.querySelector('#mergewarn').classList.contains('hidden')"))
-        P.check("Namensvorschlag nach Muster", (await pg.evaluate("document.querySelector('#mergename').value")).startswith("Mustermann_Erika_"))
+        P.check("Namensvorschlag nach Muster", (await pg.evaluate("document.querySelector('#mergename').value")).startswith("Mustermann, Erika_"))
         P.check("Ergibt-Zeile stimmt", "2 Seiten aus 2 Dateien" in await pg.inner_text("#mergeinfo"))
         # Eine Karte weglassen → gesperrt; wieder dazunehmen → frei
         await pg.click("#mergecards .page .skippage >> nth=0")

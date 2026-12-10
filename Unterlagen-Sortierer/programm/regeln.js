@@ -22,7 +22,7 @@ window.REGELN = {
 
   // Platzhalter: {Nachname} {Vorname} {Dokumenttyp} {Datum} {Eingang} {Original}
   // {Datum} ist das erste im Dokument gefundene Datum (JJJJ-MM-TT).
-  dateiname: "{Nachname}_{Vorname}_{Dokumenttyp}",
+  dateiname: "{Nachname}, {Vorname}_{Dokumenttyp}",
 
   // Typ, wenn nichts passt
   unbekannt: "Sonstiges",
