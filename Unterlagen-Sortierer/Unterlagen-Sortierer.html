@@ -147,8 +147,14 @@ button, input, select { font: inherit; color: inherit; }
 }
 .empty:hover { border-color: var(--accent); }
 .empty .emptybtns { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-top: 24px; }
-.empty .emptylokal { display: flex; gap: 8px; align-items: center; color: var(--muted); font-size: 13.5px; margin-top: 26px; }
+.empty .emptylokal { display: flex; gap: 8px; align-items: center; justify-content: center; color: var(--muted); font-size: 13.5px; margin-top: 26px; max-width: 62ch; }
+.empty .emptylokal span { text-align: left; }
 .empty .emptylokal svg { color: var(--ok); flex: none; }
+.browserhint {
+  display: table; margin: 18px auto 0; max-width: 76ch;
+  background: var(--accent-soft); border-left: 3px solid var(--accent);
+  border-radius: 0 3px 3px 0; padding: 8px 14px; font-size: 13.5px; color: var(--ink);
+}
 .empty h2 { margin: 0 0 18px; font: 600 clamp(26px, 3.4vw, 38px)/1.12 var(--font-text); letter-spacing: -0.02em; color: var(--ink); }
 .empty h2 em { font-family: var(--font-accent); font-style: italic; font-weight: 400; color: var(--accent); }
 .empty p { margin: 8px 0; color: var(--ink); max-width: 58ch; font-size: 15.5px; }
@@ -450,6 +456,7 @@ dialog.help { width: min(760px, 94vw); }
     <p class="emptylokal"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 1 2 3.5v4C2 11 4.6 14 8 15c3.4-1 6-4 6-7.5v-4L8 1Zm-1 10L4.3 8.3l1.1-1.1L7 8.8l3.6-3.6 1.1 1.1L7 11Z"/></svg>
       <span><strong>DSGVO-konform:</strong> Alle Daten bleiben auf deinem Computer – es wird nichts hochgeladen.</span></p>
   </div>
+  <p class="browserhint hidden" id="browserhint"></p>
   <div class="tablewrap hidden" id="tablewrap">
     <table>
       <thead><tr>
@@ -1949,6 +1956,7 @@ function render() {
   $("#actions").classList.toggle("hidden", !has);
   $("#toolbar").classList.toggle("hidden", !has);
   $("#setup").classList.toggle("hidden", !has);
+  $("#browserhint").classList.toggle("hidden", has || !$("#browserhint").textContent);
   const tb = $("#rows"); tb.innerHTML = "";
   for (const it of state.items) { it.tr = document.createElement("tr"); tb.appendChild(it.tr); renderRow(it); }
   updateActions();
@@ -2448,7 +2456,7 @@ function init() {
   }
   if (!FS) {
     // Ordnerwahl geht trotzdem (Ersatzweg): nur das Speichern läuft dann über den Download-Ordner
-    setStatus("Hinweis: In diesem Browser (z. B. Safari oder Firefox) landen die fertigen Dateien im Download-Ordner. Für den vollen Funktionsumfang nutzen Sie bitte Microsoft Edge oder Google Chrome.", undefined, "note");
+    { const bh = $("#browserhint"); bh.textContent = "Hinweis: In diesem Browser (z. B. Safari oder Firefox) landen die fertigen Dateien im Download-Ordner. Für den vollen Funktionsumfang nutze bitte Microsoft Edge oder Google Chrome."; bh.classList.remove("hidden"); }
   }
   $("#tablewrap").classList.toggle("no-names", R.namenErkennen === false);
   $("#muster").value = store.get("muster", R.dateiname || "{Nachname}, {Vorname}_{Dokumenttyp}");
