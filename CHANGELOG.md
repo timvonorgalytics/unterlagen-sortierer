@@ -2,6 +2,15 @@
 
 Alle nennenswerten Änderungen am Unterlagen-Sortierer werden hier festgehalten.
 
+## 1.10.1 – 2026-12-10
+
+- **Begriff merken ohne Ordnerzugriff verbessert:** Bisher lud jedes
+  „Merken“ eine eigene kleine CSV mit nur den gerade gewählten
+  Begriffen herunter. Jetzt enthält die neueste
+  „Begriffs-Vorschläge.csv“ im Download-Ordner immer ALLE Begriffe
+  der Sitzung – ältere Dateien können gelöscht werden. Im Ordnermodus
+  wird wie gehabt sofort an die eine Datei im Scan-Ordner angehängt.
+
 ## 1.10.0 – 2026-12-10
 
 Vierter Hackathon-Stand: Rückmeldungen der Projektgruppe aus dem
