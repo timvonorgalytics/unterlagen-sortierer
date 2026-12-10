@@ -38,6 +38,10 @@ FAELLE = [
     ("Ortsabwesenheit (OAW)", "Antrag auf Ortsabwesenheit\nIch bin vom 01.12. bis 14.12.2026 ortsabwesend.\n"
      "Erreichbarkeit und Rückkehr wie angegeben.", "OAW", True),
     ("Unterhaltsvorschuss (UHV)", "Bescheid über Unterhaltsvorschuss\nnach dem Unterhaltsvorschussgesetz\nJugendamt Musterstadt", "UHV", True),
+    ("Anlage KI (Kind unter 15)", "Anlage KI\nKind unter 15 Jahren in der Bedarfsgemeinschaft\n"
+     "Angaben zum Kind: geboren 2015", "KI", True),
+    ("Fiktionsbescheinigung", "Fiktionsbescheinigung\nDer Aufenthaltstitel gilt als fortbestehend (§ 81 Abs. 4 AufenthG).\n"
+     "Ausländerbehörde Musterstadt", "Fiktionsbescheinigung", True),
     ("Widerspruch", "Hiermit lege ich Widerspruch gegen den Bescheid vom 01.11.2026 ein.\n"
      "Der Widerspruch erfolgt fristgerecht.", "Widerspruch", True),
     # Regression: Die Rechtsbehelfsbelehrung eines Bescheids (enthält das Wort Widerspruch)

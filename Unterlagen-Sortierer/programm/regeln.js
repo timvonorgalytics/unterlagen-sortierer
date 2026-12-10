@@ -105,6 +105,10 @@ window.REGELN = {
     { name: "WEP", info: "Anlage WEP – weitere Person in der Bedarfsgemeinschaft",
       stark: ["Anlage WEP"], schwach: ["weitere Person", "Bedarfsgemeinschaft"] },
 
+    { name: "KI", info: "Anlage KI – Kind unter 15 Jahren in der Bedarfsgemeinschaft",
+      stark: ["Anlage KI", "Kind unter 15 Jahren"],
+      schwach: ["Kind in der Bedarfsgemeinschaft"] },
+
     { name: "UH1", info: "Anlage UH1 – Unterhalt",
       stark: ["Anlage UH1"], schwach: ["Unterhalt"] },
 
@@ -283,6 +287,10 @@ window.REGELN = {
       stark: ["Reisepass", "Passport"],
       schwach: ["Bundesrepublik Deutschland", "Staatsangehörigkeit"] },
 
+    { name: "Fiktionsbescheinigung", info: "Fiktionsbescheinigung (§ 81 AufenthG)",
+      stark: ["Fiktionsbescheinigung", "gilt als fortbestehend"],
+      schwach: ["Fiktion", "81 Abs"] },
+
     { name: "AT", info: "Aufenthaltstitel",
       stark: ["Aufenthaltstitel", "Aufenthaltserlaubnis", "Niederlassungserlaubnis"],
       schwach: ["Ausländerbehörde", "befristet", "Gültig bis"] },
@@ -340,6 +348,11 @@ window.REGELN = {
     { name: "Widerspruch", info: "",
       stark: ["lege ich Widerspruch", "Widerspruch gegen den Bescheid", "hiermit Widerspruch", "Widerspruchsbescheid"],
       schwach: ["Widerspruch", "Rechtsbehelf", "fristgerecht"] },
+
+    // "Brief" wird bewusst NICHT automatisch erkannt (jedes Anschreiben und jeder
+    // Bescheid sähe aus wie ein Brief) - der Typ ist nur von Hand wählbar.
+    { name: "Brief", info: "Brief / Anschreiben (nur von Hand wählbar, keine automatische Erkennung)",
+      stark: [], schwach: [] },
 
     { name: "Stellungnahme", info: "",
       stark: ["Stellungnahme"],

@@ -302,8 +302,9 @@ für alle Kunden gleich. Kundenspezifische Dateien nicht in dieses Repo eincheck
 - [ ] Regeln mit echten (anonymisierten) Kundenbeispielen schärfen
 - [ ] Unklare Kürzel aus der Kolleginnen-Liste mit dem Team klären und in regeln.js nachschärfen:
       BB, HG, SE, SV, UF, VE, Nwdigital, Mantelbogen, Profilbogen (aktuell Platzhalter-Regeln
-      „Anlage XX“ bzw. Wortsuche); Eintrag „Brief“ ist bewusst nicht als Typ angelegt (nicht
-      erkennbar – bleibt Sonstiges)
+      „Anlage XX“ bzw. Wortsuche); KI (Anlage Kind unter 15) und Fiktionsbescheinigung sind
+      seit 10.12.2026 geklärt und angelegt; „Brief“ ist seitdem ein Typ OHNE Begriffe
+      (nur von Hand wählbar – automatische Erkennung wäre bei Briefen immer falsch)
 - [x] Automatisches Seiten-Ordnen: gelöst in 1.6.0 über den KI-Assistenten-Weg
       („Sortier-Auftrag kopieren“ / „KI-Antwort einfügen“ im Teilen-Dialog, Zwischenablage,
       offline-konform). Regelbasierte Erkennung („Seite 2 von 5“) bleibt eine mögliche
