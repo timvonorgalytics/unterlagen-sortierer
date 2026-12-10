@@ -389,7 +389,6 @@ dialog.help { width: min(760px, 94vw); }
 
 <section class="setup hidden" id="setup" aria-label="Einstellungen">
   <div>
-    <span class="label">Unterlagen</span>
     <div class="field">
       <button class="btn" id="pick2">Anderen Ordner wählen</button>
       <button class="btn" id="pickfiles2" title="Weitere PDF-, JPG- oder PNG-Dateien hinzufügen">Weitere Dateien</button>
@@ -401,24 +400,18 @@ dialog.help { width: min(760px, 94vw); }
     <button class="btn" id="rescan" style="margin-top:8px" hidden>Neue Dateien einlesen</button>
   </div>
 
-  <div>
-    <span class="label">Eingang</span>
+  <div title="Der Baustein {Eingang} im Dateinamen nutzt dieses Datum. Der Stempel setzt „Eingang: TT.MM.JJJJ“ oben rechts auf die erste Seite jeder gespeicherten Kopie – die Originale bleiben unverändert.">
+    <span class="label">Eingangsdatum der Unterlagen</span>
     <div class="field">
-      <input type="date" id="eingang" aria-label="Eingangsdatum">
+      <input type="date" id="eingang" aria-label="Eingangsdatum der Unterlagen">
       <label class="onlycheck"><input type="checkbox" id="stempel"> Eingangsstempel auf die Kopien</label>
     </div>
-    <p class="hint">Der Baustein {Eingang} im Dateinamen nutzt dieses Datum. Der Stempel setzt
-      „Eingang: TT.MM.JJJJ“ oben rechts auf die erste Seite jeder gespeicherten Kopie –
-      die Originale bleiben unverändert.</p>
   </div>
 
-  <div>
-    <span class="label">Neuer Dateiname</span>
-    <div class="field"><input type="text" id="muster" aria-label="Muster für den Dateinamen" spellcheck="false"></div>
+  <div title="So legt das Programm ab: Die umbenannten Dateien kommen je Person in einen eigenen Ordner „Umbenannt\Nachname, Vorname“; die Originale wandern unverändert nach „Archiv“ (ebenfalls je Person). Der Scan-Ordner zeigt so immer nur die offene Arbeit.">
+    <span class="label">Speichername für die Unterlagen</span>
+    <div class="field"><input type="text" id="muster" aria-label="Muster für den Speichernamen" spellcheck="false"></div>
     <div class="chips" id="chips"></div>
-    <p class="hint" style="margin-top:10px">So legt das Programm ab: Die umbenannten Dateien kommen je Person in einen
-      eigenen Ordner <strong>„Umbenannt\Nachname, Vorname“</strong>; die Originale wandern unverändert nach
-      <strong>„Archiv“</strong> (ebenfalls je Person). Der Scan-Ordner zeigt so immer nur die offene Arbeit.</p>
   </div>
 </section>
 
