@@ -109,6 +109,7 @@ button, input, select { font: inherit; color: inherit; }
 .btn.big { padding: 11px 22px; font-size: 15.5px; }
 .btn.icon { padding: 8px 9px; line-height: 0; }
 .btn.icon svg { display: block; }
+.dlgbody a { color: var(--accent); }
 .field { display: flex; gap: 8px; flex-wrap: wrap; }
 .field input[type=text], .field input[type=date], .field select {
   border: 1px solid var(--line); background: var(--sheet); border-radius: 3px; padding: 7px 10px; min-width: 0;
@@ -383,6 +384,7 @@ dialog.help { width: min(760px, 94vw); }
   </span>
   <button class="btn" id="help">Hilfe</button>
   <button class="btn" id="privacy">Datenschutz</button>
+  <button class="btn" id="download">Download</button>
   <button class="btn" id="rules">Erkennungsregeln</button>
   <button class="btn icon" id="theme" title="Zwischen heller und dunkler Ansicht wechseln" aria-label="Zwischen heller und dunkler Ansicht wechseln"></button>
 </header>
@@ -438,14 +440,13 @@ dialog.help { width: min(760px, 94vw); }
     <p>Mit dem Unterlagen-Sortierer liest du Scans, Dokumente und E-Mail-Anhänge ein, sortierst,
       trennst und verbindest sie, lässt den Dokumenttyp automatisch erkennen – und legst alles
       eAkte-fertig benannt ab. Gemacht für Service-Points und Sachbearbeitung in der SGB-II-Verwaltung.</p>
-    <p class="sub">Zieh deine Scans einfach hierher – oder wähle den Scan-Ordner.
-      Du prüfst jeden Vorschlag, bevor etwas umbenannt wird.</p>
+    <p class="sub">Starte, indem du deine Scans in dieses Fenster ziehst – oder wähle den Scan-Ordner.</p>
     <div class="emptybtns">
       <button class="btn primary big" id="pick">Ordner wählen</button>
       <button class="btn big" id="pickfiles" title="Einzelne PDF-, JPG- oder PNG-Dateien auswählen">Einzelne Dateien</button>
     </div>
     <p class="emptylokal"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 1 2 3.5v4C2 11 4.6 14 8 15c3.4-1 6-4 6-7.5v-4L8 1Zm-1 10L4.3 8.3l1.1-1.1L7 8.8l3.6-3.6 1.1 1.1L7 11Z"/></svg>
-      Alles bleibt auf diesem Computer – es wird nichts hochgeladen.</p>
+      <span><strong>DSGVO-konform:</strong> Alle Daten bleiben auf deinem Computer – es wird nichts hochgeladen.</span></p>
   </div>
   <div class="tablewrap hidden" id="tablewrap">
     <table>
@@ -606,10 +607,35 @@ dialog.help { width: min(760px, 94vw); }
         Öffnen einer gewöhnlichen Webseite. Die Unterlagen selbst werden weiterhin ausschließlich
         lokal verarbeitet und nie übertragen.</li>
     </ul>
+    <h3>Anbieter und Impressum</h3>
+    <p id="dsanbieter"></p>
   </div>
   <div class="dlgfoot">
     <div class="dlginfo">Für die IT: Details in „Datenschutz.txt“ und „Hinweise fuer die IT.txt“ im Ordner „programm“.</div>
     <button class="btn" id="dsclose">Schließen</button>
+  </div>
+</dialog>
+
+<dialog class="split help" id="dldlg" aria-label="Download">
+  <div class="dlghead"><h2>Den Unterlagen-Sortierer herunterladen</h2></div>
+  <div class="dlgbody">
+    <p>Die jeweils aktuelle Version gibt es kostenlos als ZIP-Datei:</p>
+    <p><a id="dllink" href="#" target="_blank" rel="noopener">github.com/timvonorgalytics/unterlagen-sortierer – Releases</a></p>
+    <p>ZIP entpacken, Doppelklick auf „Unterlagen-Sortierer.html“ – fertig. Das Programm läuft
+      komplett offline, eine Installation ist nicht nötig.</p>
+    <h3>Zum Anpassen gedacht</h3>
+    <ul class="knows">
+      <li><strong>Erkennungsregeln:</strong> Dokumenttypen und Suchbegriffe stehen in
+        „programm/regeln.js“ – mit jedem Texteditor anpassbar, ganz ohne Programmierkenntnisse.</li>
+      <li><strong>Design und Name:</strong> Farben, Logo und Produktname kommen aus
+        „programm/marke.js“ – so entsteht die eigene Behörden-Variante.</li>
+      <li><strong>Open Source (MIT-Lizenz):</strong> Der Quelltext ist offen – jede und jeder darf
+        das Programm prüfen, verändern und weitergeben.</li>
+    </ul>
+  </div>
+  <div class="dlgfoot">
+    <div class="dlginfo">Hinweise zum Anpassen stehen in „Hinweise fuer die IT.txt“ im Ordner „programm“.</div>
+    <button class="btn" id="dlclose">Schließen</button>
   </div>
 </dialog>
 
@@ -2462,6 +2488,19 @@ function init() {
   $("#helpclose").onclick = () => $("#helpdlg").close();
   $("#privacy").onclick = () => $("#dsdlg").showModal();
   $("#dsclose").onclick = () => $("#dsdlg").close();
+  const web = (window.MARKE || {}).webseite;
+  if (web) {
+    const a = document.createElement("a");
+    a.href = web; a.target = "_blank"; a.rel = "noopener";
+    a.textContent = web.replace(/^https?:\/\//, "");
+    const MK = window.MARKE || {};
+    $("#dsanbieter").append("Der " + (MK.produkt || "Unterlagen-Sortierer") + " ist ein Produkt von " +
+      (MK.firma || "").toUpperCase() + ". Impressum und Kontakt stehen auf ", a, ".");
+  } else { $("#dsanbieter").hidden = true; }
+  const dlUrl = (window.MARKE || {}).downloadUrl;
+  if (dlUrl) { $("#dllink").href = dlUrl; $("#download").onclick = () => $("#dldlg").showModal(); }
+  else $("#download").hidden = true;
+  $("#dlclose").onclick = () => $("#dldlg").close();
   $("#pick2").onclick = () => $("#pick").click();
   $("#pickfiles2").onclick = () => $("#pickfiles").click();
   $("#rules").onclick = openRules;

@@ -189,8 +189,10 @@ cachte sonst programm/*.js trotz Reload); gestartet über launch.json im ELTERN-
   sichtbar, wenn Unterlagen geladen sind (render() toggelt sie) – dort heißen die Knöpfe
   `#pick2`/`#pickfiles2` („Anderen Ordner wählen“/„Weitere Dateien“) und klicken die echten an.
   Kopfzeile: Hilfe (umfassend: was/für wen/Formate/Browser), Datenschutz (`#dsdlg`: Prinzip +
-  DSGVO-Einordnung), Erkennungsregeln, Ansicht als Icon-Knopf (`.btn.icon`, Mond/Sonne via
-  applyTheme). Hilfe + LIESMICH + Datenschutz.txt bei Änderungen zusammen pflegen.
+  DSGVO-Einordnung + „Anbieter und Impressum“ mit Link aus marke.js `webseite`, leer = Zeile
+  versteckt), Download (`#dldlg`: GitHub-Release-Link + Open-Source/Anpassen-Info; URL aus
+  marke.js `downloadUrl`, leer = Knopf versteckt), Erkennungsregeln, Ansicht als Icon-Knopf
+  (`.btn.icon`, Mond/Sonne via applyTheme). Hero per Du (Tims Wahl), Rest Sie-Form. Hilfe + LIESMICH + Datenschutz.txt bei Änderungen zusammen pflegen.
   Der Klick öffnet den ZUSAMMENFÜHREN-DIALOG `#mergedlg` (openMerge/renderMergeCards/
   updateMergeInfo/doMerge – KEIN confirm() mehr): Karten in Verbindungs-Reihenfolge (Drag &
   Drop), „weglassen“ je Karte (unter 2 → gesperrt), Namensfeld mit Vorschlag nach Muster
