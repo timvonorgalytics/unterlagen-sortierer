@@ -205,8 +205,9 @@ BEGRIFF MERKEN (ERKENNUNG VERBESSERN)
   angeklickte Wörter werden zu einer Wortgruppe). Bitte nur
   allgemeine Begriffe wählen, keine Namen. Gesammelt wird nur
   Zeitpunkt + Dokumenttyp + Begriff in der Datei
-  "Begriffs-Vorschläge.csv" im gewählten Ordner (ohne Ordnerzugriff:
-  im Download-Ordner). Die Key-User übernehmen die gesammelten
+  "Begriffs-Vorschläge.csv" im gewählten Ordner. Ohne Ordnerzugriff
+  landet die Datei im Download-Ordner; die NEUESTE Datei enthält
+  dabei immer alle Begriffe der Sitzung (ältere können weg). Die Key-User übernehmen die gesammelten
   Begriffe regelmäßig in programm\regeln.js - so wird die
   Erkennung für alle besser.
 

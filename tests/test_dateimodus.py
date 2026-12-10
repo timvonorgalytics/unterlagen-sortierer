@@ -94,6 +94,23 @@ async def main():
         await pg.evaluate("R.namenErkennen = false; state.items[1].manual = {}; analyse(state.items[1])")
         P.check("Ohne Namenserkennung bleibt der Name leer", await pg.evaluate(
             "state.items[1].nachname === '' && state.items[1].nameSrc === ''"))
+        # Begriff merken ohne Ordnerzugriff: Der NEUESTE Download enthält die ganze Sitzung
+        downloads = []
+        pg.on("download", lambda d: downloads.append(d))
+        for runde in (1, 2):
+            await pg.click("button.thumbbox")
+            await pg.wait_for_selector("#pvlearn", state="visible")
+            await pg.click("#pvlearn")
+            await pg.wait_for_function("document.querySelector('#lerndlg').open")
+            await pg.evaluate(f"[...document.querySelectorAll('#lerntext .tok')].slice({runde * 2}, {runde * 2 + 1}).forEach(t => t.click())")
+            await pg.click("#lernok")
+            await pg.wait_for_function("!document.querySelector('#lerndlg').open")
+            await pg.keyboard.press("Escape")
+        await pg.wait_for_timeout(500)
+        P.check("Je Merken ein Download", len(downloads) == 2, len(downloads))
+        csv = open(await downloads[-1].path(), "rb").read().decode("utf-8-sig")
+        P.check("Neueste Sammlung enthält alle Begriffe der Sitzung",
+                csv.startswith('"Zeitpunkt"') and len([z for z in csv.strip().splitlines() if z]) == 3, csv[:200])
         P.check("Keine JS-Fehler", not errs, errs[:3])
         await b.close()
     P.ende()

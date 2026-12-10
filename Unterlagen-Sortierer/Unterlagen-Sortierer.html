@@ -2257,11 +2257,13 @@ function updateLearn() {
   $("#lerninfo").textContent = n ? `${n} ${n === 1 ? "Begriff" : "Begriffe"} gewählt` : "Noch kein Begriff gewählt";
   $("#lernok").disabled = !n;
 }
+const lernSammlung = [];   // alle in DIESER Sitzung gemerkten Begriffe (nur Zeit+Typ+Begriff)
 async function saveLearn() {
   const begriffe = gewaehlteBegriffe(); if (!begriffe.length) return;
   const typ = $("#lerntyp").value;
   const zeit = new Date().toLocaleString("de-DE");
   const zeilen = begriffe.map((b) => csvLine([zeit, typ, b]));
+  lernSammlung.push(...zeilen);
   const kopf = csvLine(["Zeitpunkt", "Dokumenttyp", "Begriff"]);
   const name = "Begriffs-Vorschläge.csv";
   try {
@@ -2276,8 +2278,10 @@ async function saveLearn() {
       await w.close();
       setStatus(`${begriffe.length} ${begriffe.length === 1 ? "Begriff" : "Begriffe"} für „${typ}“ gemerkt – Sammlung „${name}“ liegt im gewählten Ordner.`);
     } else {
-      downloadBlob(name, new Blob(["\ufeff" + kopf + "\r\n" + zeilen.join("\r\n") + "\r\n"], { type: "text/csv" }));
-      setStatus(`${begriffe.length} ${begriffe.length === 1 ? "Begriff" : "Begriffe"} für „${typ}“ gemerkt – „${name}“ liegt im Download-Ordner.`);
+      // Ohne Ordnerzugriff lässt sich nichts anhängen – darum enthält der Download immer
+      // die KOMPLETTE Sammlung dieser Sitzung; nur die neueste Datei zählt.
+      downloadBlob(name, new Blob(["\ufeff" + kopf + "\r\n" + lernSammlung.join("\r\n") + "\r\n"], { type: "text/csv" }));
+      setStatus(`${begriffe.length} ${begriffe.length === 1 ? "Begriff" : "Begriffe"} für „${typ}“ gemerkt – die neueste „${name}“ im Download-Ordner enthält alle ${lernSammlung.length} Begriffe dieser Sitzung (ältere Dateien können weg).`);
     }
     $("#lerndlg").close();
   } catch (e) {

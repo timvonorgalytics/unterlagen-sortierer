@@ -129,8 +129,9 @@ cachte sonst programm/*.js trotz Reload); gestartet über launch.json im ELTERN-
   `#lerndlg` (`openLearn()`): Typ-Select (alphabetisch), Seitentext als klickbare `.tok`-Spans;
   nebeneinander gewählte Wörter werden in `gewaehlteBegriffe()` zu EINER Wortgruppe
   (Satzzeichen an den Rändern fallen weg). `saveLearn()` schreibt NUR Zeitpunkt+Typ+Begriff
-  fortlaufend in `Begriffs-Vorschläge.csv` im Stammordner (ohne Ordner: Download) – nie
-  Namen/Inhalte (Regel 2). Key-User pflegen die CSVs in regeln.js ein (Hinweis dort im Kopf).
+  fortlaufend in `Begriffs-Vorschläge.csv` im Stammordner; ohne Ordner enthält der Download
+  immer die KOMPLETTE Sitzung (`lernSammlung`-Array – anhängen geht im Download-Ordner nicht,
+  nur die neueste Datei zählt). Nie Namen/Inhalte (Regel 2). Key-User pflegen die CSVs in regeln.js ein (Hinweis dort im Kopf).
   Vorschau-Tastatur pausiert, solange der Dialog offen ist (`$("#lerndlg").open`).
 - **findName (Reihenfolge):** Formularfelder
   („Name, Vorname:“; „Familienname/Nachname“ und „Vorname(n)“ auch mit Wert in der NÄCHSTEN Zeile
