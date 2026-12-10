@@ -128,6 +128,11 @@ button, input, select { font: inherit; color: inherit; }
 .bar > i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .3s; }
 .msg { font-size: 14px; }
 .msg.error { color: var(--miss); font-weight: 600; }
+.msg.note {
+  display: inline-block; max-width: 76ch;
+  background: var(--accent-soft); border-left: 3px solid var(--accent);
+  border-radius: 0 3px 3px 0; padding: 8px 14px; color: var(--ink); font-size: 13.5px;
+}
 
 /* Liste */
 .list { padding: 10px 32px 120px; }
@@ -670,7 +675,7 @@ function loadScript(src) {
 }
 function setStatus(text, progress, isError) {
   const el = $("#status"); el.innerHTML = "";
-  const m = document.createElement("div"); m.className = "msg" + (isError ? " error" : ""); m.textContent = text; el.appendChild(m);
+  const m = document.createElement("div"); m.className = "msg" + (isError === "note" ? " note" : isError ? " error" : ""); m.textContent = text; el.appendChild(m);
   if (typeof progress === "number") {
     const b = document.createElement("div"); b.className = "bar"; const i = document.createElement("i"); i.style.width = Math.round(progress * 100) + "%"; b.appendChild(i); el.appendChild(b);
   }
@@ -2358,7 +2363,7 @@ function init() {
   }
   if (!FS) {
     // Ordnerwahl geht trotzdem (Ersatzweg): nur das Speichern läuft dann über den Download-Ordner
-    setStatus("Hinweis: In diesem Browser (z. B. Safari oder Firefox) landen die fertigen Dateien im Download-Ordner. Für die direkte Ablage in die Ordner „Umbenannt“ und „Archiv“ bitte dieselbe Adresse in Microsoft Edge oder Google Chrome öffnen.");
+    setStatus("Hinweis: In diesem Browser (z. B. Safari oder Firefox) landen die fertigen Dateien im Download-Ordner. Für den vollen Funktionsumfang nutzen Sie bitte Microsoft Edge oder Google Chrome.", undefined, "note");
   }
   $("#tablewrap").classList.toggle("no-names", R.namenErkennen === false);
   $("#muster").value = store.get("muster", R.dateiname || "{Nachname}_{Vorname}_{Dokumenttyp}");
