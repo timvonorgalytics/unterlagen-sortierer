@@ -1,4 +1,4 @@
-"""Standard-Ablage im Ordnermodus (File System Access API): Kopien nach <Nachname, Vorname>/,
+"""Standard-Ablage im Ordnermodus (File System Access API): Kopien nach Umbenannt/<Nachname, Vorname>/,
 Originale nach Archiv/<Nachname, Vorname>/, Ersatzweg ohne move(), keine Überschreibung,
 Fremddateien, Neustart liest nichts doppelt, Citrix-Hybrid (leere Auflistung → klassische
 Ordnerwahl, gespeichert wird trotzdem in den Ordner) und „Speicherordner wählen“ im Dateimodus.
@@ -48,22 +48,23 @@ async def main():
             P.check("Speicherordner-Knopf versteckt (Ordner da)", await pg.is_hidden("#savedir"))
             await pg.click("#apply"); await pg.wait_for_function("!state.busy")
             fs = await pg.evaluate(LIST, "scans")
-            kopien = [k for k in fs if "/" in k and not k.startswith("Archiv/") and not k.endswith(".csv")]
-            P.check("Kopien je Person", "Mustermann, Erika/Mustermann_Erika_Antrag.pdf" in fs
-                    and "Mustermann, Hans/Mustermann_Hans_DRV.pdf" in fs, sorted(fs))
+            kopien = [k for k in fs if k.startswith("Umbenannt/") and not k.endswith(".csv")]
+            P.check("Kopien je Person", "Umbenannt/Mustermann, Erika/Mustermann_Erika_Antrag.pdf" in fs
+                    and "Umbenannt/Mustermann, Hans/Mustermann_Hans_DRV.pdf" in fs, sorted(fs))
             P.check("Alle Kopien da", len(kopien) == len(NAMES), kopien)
-            P.check("Kopie vollständig", fs.get("Mustermann, Erika/Mustermann_Erika_Antrag.pdf") == size)
+            P.check("Kopie vollständig", fs.get("Umbenannt/Mustermann, Erika/Mustermann_Erika_Antrag.pdf") == size)
             P.check("Originale nach Archiv je Person", all(any(k.startswith("Archiv/") and k.endswith("/" + n) for k in fs) for n in NAMES)
                     and not any(n in fs for n in NAMES), sorted(fs))
             P.check("Archiv-Person stimmt", "Archiv/Mustermann, Erika/Scan_0001.pdf" in fs, sorted(k for k in fs if k.startswith("Archiv/")))
-            P.check("Protokoll im gewählten Ordner", any(k.startswith("Protokoll_") for k in fs))
+            P.check("Haken Protokoll standardmäßig aus", not await pg.is_checked("#protokoll"))
+            P.check("Ohne Haken kein Protokoll", not any("Protokoll" in k for k in fs), sorted(fs))
             P.check("Fremddatei unberührt", "notizen.txt" in fs)
             # zweiter Lauf in denselben Unterordner → nichts überschreiben
             await pg.evaluate("state.items.forEach(i=>{ if(i.status==='applied'){ i.status='done'; i.name=i.originalName; } }); updateActions()")
             await pg.click("#apply"); await pg.wait_for_function("!state.busy")
             fs2 = await pg.evaluate(LIST, "scans")
-            P.check("Nichts überschrieben (_2)", "Mustermann, Erika/Mustermann_Erika_Antrag_2.pdf" in fs2
-                    and "Mustermann, Erika/Mustermann_Erika_Antrag.pdf" in fs2, sorted(fs2))
+            P.check("Nichts überschrieben (_2)", "Umbenannt/Mustermann, Erika/Mustermann_Erika_Antrag_2.pdf" in fs2
+                    and "Umbenannt/Mustermann, Erika/Mustermann_Erika_Antrag.pdf" in fs2, sorted(fs2))
             # Browser "neu gestartet": Ordner erneut wählen → nichts mehr offen, nichts doppelt
             await pg.goto(URL)
             await pg.click("#pick")
@@ -71,11 +72,13 @@ async def main():
             P.check("Nach Neustart nichts mehr offen", await pg.evaluate("state.items.length") == 0)
             # Ersatzweg ohne move(): Original wird kopiert + gelöscht
             await fresh(pg, nomove=True)
+            await pg.check("#protokoll")
             await pg.click("#apply"); await pg.wait_for_function("!state.busy")
             fs3 = await pg.evaluate(LIST, "scans")
-            P.check("Ersatzweg: Kopie da, Original im Archiv", "Mustermann, Erika/Mustermann_Erika_Antrag.pdf" in fs3
+            P.check("Ersatzweg: Kopie da, Original im Archiv", "Umbenannt/Mustermann, Erika/Mustermann_Erika_Antrag.pdf" in fs3
                     and "Archiv/Mustermann, Erika/Scan_0001.pdf" in fs3 and "Scan_0001.pdf" not in fs3, sorted(fs3))
-            P.check("Ersatzweg vollständig", fs3.get("Mustermann, Erika/Mustermann_Erika_Antrag.pdf") == size)
+            P.check("Ersatzweg vollständig", fs3.get("Umbenannt/Mustermann, Erika/Mustermann_Erika_Antrag.pdf") == size)
+            P.check("Mit Haken: Protokoll in Umbenannt/", any(k.startswith("Umbenannt/Protokoll_") for k in fs3), sorted(fs3))
             # Geteilte Datei: Sobald alle Teile gespeichert sind, wandert auch das Original ins Archiv
             await fresh(pg)
             await pg.click("button.split")
@@ -84,8 +87,8 @@ async def main():
             await pg.wait_for_function("state.items.some(i => i.derived)", timeout=240000)
             await pg.click("#apply"); await pg.wait_for_function("!state.busy")
             fs4 = await pg.evaluate(LIST, "scans")
-            P.check("Teile als Kopien gespeichert", "Mustermann, Erika/Mustermann_Erika_Antrag_2.pdf" in fs4
-                    or "Mustermann, Erika/Mustermann_Erika_KTA_2.pdf" in fs4, sorted(k for k in fs4 if not k.startswith("Archiv/")))
+            P.check("Teile als Kopien gespeichert", "Umbenannt/Mustermann, Erika/Mustermann_Erika_Antrag_2.pdf" in fs4
+                    or "Umbenannt/Mustermann, Erika/Mustermann_Erika_KTA_2.pdf" in fs4, sorted(k for k in fs4 if k.startswith("Umbenannt/")))
             P.check("Geteiltes Original im Archiv", any(k.startswith("Archiv/") and k.endswith("/Scan_0007_Stapel.pdf") for k in fs4)
                     and "Scan_0007_Stapel.pdf" not in fs4, sorted(fs4))
             P.check("Geteiltes Original gilt als erledigt", await pg.evaluate(
@@ -116,10 +119,10 @@ async def main():
             P.check("Hybrid: Knopf speichert in den Ordner", await pg.inner_text("#apply") == "Umbenannte Kopien speichern")
             await pg.click("#apply"); await pg.wait_for_function("!state.busy")
             fsh = await pg.evaluate(LIST, "scans")
-            P.check("Hybrid: Kopien im gewählten Ordner", "Mustermann, Erika/Mustermann_Erika_Antrag.pdf" in fsh, sorted(fsh))
+            P.check("Hybrid: Kopien im gewählten Ordner", "Umbenannt/Mustermann, Erika/Mustermann_Erika_Antrag.pdf" in fsh, sorted(fsh))
             P.check("Hybrid: Original über den Namen gefunden und archiviert",
                     "Archiv/Mustermann, Erika/Scan_0001.pdf" in fsh and "Scan_0001.pdf" not in fsh, sorted(fsh))
-            P.check("Hybrid: Protokoll im Ordner", any(k.startswith("Protokoll_") for k in fsh))
+            P.check("Hybrid: Protokoll in Umbenannt/", any(k.startswith("Umbenannt/Protokoll_") for k in fsh))
 
             # „Speicherordner wählen“: Dateien einzeln gewählt (kein Ordner) → Knopf erscheint,
             # setzt den Zielordner, gespeichert wird dort je Person (Originale liegen außerhalb).
@@ -138,9 +141,9 @@ async def main():
             P.check("Knopf verschwindet", await pg.is_hidden("#savedir"))
             await pg.click("#apply"); await pg.wait_for_function("!state.busy")
             fsz = await pg.evaluate(LIST, "ziel")
-            P.check("Kopie im Speicherordner je Person", "Mustermann, Erika/Mustermann_Erika_Antrag.pdf" in fsz, sorted(fsz))
+            P.check("Kopie im Speicherordner je Person", "Umbenannt/Mustermann, Erika/Mustermann_Erika_Antrag.pdf" in fsz, sorted(fsz))
             P.check("Kein Archiv (Original liegt außerhalb)", not any(k.startswith("Archiv/") for k in fsz), sorted(fsz))
-            P.check("Protokoll im Speicherordner", any(k.startswith("Protokoll_") for k in fsz))
+            P.check("Protokoll im Speicherordner", any(k.startswith("Umbenannt/Protokoll_") for k in fsz))
             P.check("Keine JS-Fehler", not errs, errs[:3])
             await b.close()
     finally:

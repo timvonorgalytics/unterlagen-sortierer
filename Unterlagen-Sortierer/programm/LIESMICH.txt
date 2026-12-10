@@ -96,7 +96,7 @@ SO GEHT'S
 
 SO LEGT DAS PROGRAMM AB
   - Die umbenannten Dateien kommen je Person in einen eigenen
-    Ordner "Nachname, Vorname" - z. B. Mustermann, Erika\.
+    Ordner unter "Umbenannt" - z. B. Umbenannt\Mustermann, Erika\.
     Von dort lassen sie sich direkt per Drag & Drop in die eAkte
     ziehen, pro Person ein Ordner.
   - Die Originale wandern unverändert nach "Archiv", dort ebenfalls
@@ -106,8 +106,10 @@ SO LEGT DAS PROGRAMM AB
     verarbeitet werden: einfach aus dem Archiv zurück in den
     Ordner ziehen.
   - Es wird nie etwas überschrieben (doppelte Namen erhalten _2, _3).
-  - Jeder Durchgang legt ein Protokoll (Protokoll_Datum.csv) ab,
-    mit Excel lesbar: alte und neue Namen, Erkennungsquellen.
+  - Auf Wunsch legt jeder Durchgang ein Protokoll (Protokoll_Datum.csv)
+    im Ordner "Umbenannt" ab, mit Excel lesbar: alte und neue Namen,
+    Erkennungsquellen. Dafür unten den Haken "Protokoll ablegen"
+    setzen (die Wahl wird gemerkt, Standard: aus).
 
 LAUFENDER BETRIEB UND E-MAIL-ANHÄNGE
   Legt die Scannersoftware laufend neue Dateien ab, holt
@@ -179,7 +181,7 @@ EINGANGSDATUM UND EINGANGSSTEMPEL
   "Eingang: TT.MM.JJJJ" in Rot oben rechts auf die erste Seite jeder
   gespeicherten Kopie - wie ein klassischer Eingangsstempel, auch auf
   Fotos und richtig gelegen auf gedrehten Seiten. Die Originale
-  bleiben unverändert; das Protokoll vermerkt den Stempel.
+  bleiben unverändert; ein Protokoll (falls angehakt) vermerkt den Stempel.
 
 HELLE ODER DUNKLE ANSICHT
   Das Programm startet passend zur Einstellung des Rechners. Der

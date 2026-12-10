@@ -22,8 +22,8 @@ DATENSCHUTZ
     Daten (Sozialdaten). Bitte in das Verzeichnis der
     Verarbeitungstätigkeiten aufnehmen.
   - Die Klassifizierung ist ein Vorschlag; die Entscheidung trifft die
-    Sachbearbeitung vor dem Umbenennen. Jeder Vorgang wird in einer
-    CSV-Datei protokolliert.
+    Sachbearbeitung vor dem Umbenennen. Auf Wunsch (Haken "Protokoll
+    ablegen") wird jeder Vorgang in einer CSV-Datei protokolliert.
 
 GRUPPENRICHTLINIEN / CITRIX (Edge)
   - Liefert die Ordner-Auflistung des Browsers KEINE Dateien, obwohl

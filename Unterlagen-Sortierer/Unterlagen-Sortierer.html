@@ -400,7 +400,7 @@ dialog.help { width: min(760px, 94vw); }
     <div class="field"><input type="text" id="muster" aria-label="Muster für den Dateinamen" spellcheck="false"></div>
     <div class="chips" id="chips"></div>
     <p class="hint" style="margin-top:10px">So legt das Programm ab: Die umbenannten Dateien kommen je Person in einen
-      eigenen Ordner <strong>„Nachname, Vorname“</strong>; die Originale wandern unverändert nach
+      eigenen Ordner <strong>„Umbenannt\Nachname, Vorname“</strong>; die Originale wandern unverändert nach
       <strong>„Archiv“</strong> (ebenfalls je Person). Der Scan-Ordner zeigt so immer nur die offene Arbeit.</p>
   </div>
 </section>
@@ -444,6 +444,8 @@ dialog.help { width: min(760px, 94vw); }
 <footer class="actions hidden" id="actions">
   <div class="summary" id="summary"></div>
   <label class="onlycheck"><input type="checkbox" id="onlycheck"> Nur zu prüfende anzeigen</label>
+  <label class="onlycheck" title="Zusätzlich eine Protokoll-Datei (CSV) ablegen: alte und neue Namen, Erkennungsquellen">
+    <input type="checkbox" id="protokoll"> Protokoll ablegen</label>
   <button class="btn" id="savedir" hidden
     title="Einen Ordner wählen, in dem die fertigen Dateien abgelegt werden – statt des Download-Ordners">Speicherordner wählen …</button>
   <button class="btn primary big" id="apply" disabled>Umbenennen</button>
@@ -507,12 +509,13 @@ dialog.help { width: min(760px, 94vw); }
         Fachverfahren kopiert wird – und auf „In markierte Zeilen eintragen“ klicken.
         So lassen sich nacheinander mehrere Personen benennen, ohne zu scrollen.</li>
       <li><strong>Unten rechts speichern.</strong> Die umbenannten Kopien kommen je Person in einen
-        eigenen Ordner „Nachname, Vorname“ (fertig für die eAkte), die Originale wandern unverändert
-        nach „Archiv“ (je Person) – der Scan-Ordner zeigt immer nur die offene Arbeit, auch nach
-        einem Neustart. Wurden die Dateien einzeln gewählt, lässt sich unten links mit
+        eigenen Ordner „Umbenannt\Nachname, Vorname“ (fertig für die eAkte), die Originale wandern
+        unverändert nach „Archiv“ (je Person) – der Scan-Ordner zeigt immer nur die offene Arbeit,
+        auch nach einem Neustart. Wurden die Dateien einzeln gewählt, lässt sich unten links mit
         „Speicherordner wählen …“ trotzdem ein Ablage-Ordner festlegen.
         Ohne direkten Ordnerzugriff (z.&nbsp;B. in geschützten Umgebungen) landen die fertigen Dateien
-        einzeln im Download-Ordner. Ein Protokoll (CSV, mit Excel lesbar) liegt jedes Mal bei.</li>
+        einzeln im Download-Ordner. Mit dem Haken „Protokoll ablegen“ (unten, wird gemerkt) kommt
+        zusätzlich eine Protokoll-Datei (CSV, mit Excel lesbar) dazu.</li>
     </ol>
     <h3>Gut zu wissen</h3>
     <ul class="knows">
@@ -2046,8 +2049,9 @@ async function applyFolder(sel, log, now) {
       (await state.dir.requestPermission({ mode: "readwrite" })) !== "granted") {
     setStatus("Ohne Schreibrecht für den Ordner kann nichts gespeichert werden.", undefined, true); return;
   }
-  // Fester Standard (seit dem Hackathon 04.12.2026): Kopien nach <Nachname, Vorname>/,
+  // Fester Standard (Stand Hackathon 10.12.2026): Kopien nach Umbenannt/<Nachname, Vorname>/,
   // Originale nach Archiv/<Nachname, Vorname>/ – beides direkt im gewählten Ordner.
+  const basis = await state.dir.getDirectoryHandle("Umbenannt", { create: true });
   // je Zielordner eigene Liste vergebener Namen
   const folders = new Map();
   async function folderFor(key, dirHandle) {
@@ -2102,7 +2106,7 @@ async function applyFolder(sel, log, now) {
     try {
       await handleNachholen(it);
       const sub = personOrdner(it);
-      const f = await folderFor("::fertig::" + sub, await state.dir.getDirectoryHandle(sub, { create: true }));
+      const f = await folderFor("::fertig::" + sub, await basis.getDirectoryHandle(sub, { create: true }));
       const newName = uniqueName(buildName(it), f.taken);
       const turned = await outputData(it);   // Drehungen/Eingangsstempel in die Kopie schreiben
       if (it.data || !it.handle) {
@@ -2119,7 +2123,7 @@ async function applyFolder(sel, log, now) {
         const verschoben = await originalWegraeumen(it);
         it.appliedText = verschoben ? "Kopie gespeichert, Original → Archiv" : "Kopie gespeichert";
       }
-      const rel = sub + "/" + newName;
+      const rel = "Umbenannt/" + sub + "/" + newName;
       it.originalName = oldName; it.name = newName; it.status = "applied"; ok++;
       state.done.add(oldName.toLowerCase()); state.done.add(newName.toLowerCase());
       const hint = [it.partInfo || "", turned ? turned.hinweis : ""].filter(Boolean).join(" · ");
@@ -2148,9 +2152,11 @@ async function applyFolder(sel, log, now) {
       renderRow(it);
     }
   }
-  const lf = await state.dir.getFileHandle(`Protokoll_${stamp()}.csv`, { create: true });
-  const lw = await lf.createWritable(); await lw.write("\ufeff" + log.join("\r\n") + "\r\n"); await lw.close();
-  setStatus(`${ok} ${ok === 1 ? "Datei" : "Dateien"} gespeichert – je Person ein Ordner, die Originale liegen unter „Archiv“${fail ? `; ${fail} fehlgeschlagen` : ""}. Ein Protokoll liegt im gewählten Ordner.`, undefined, fail > 0);
+  if ($("#protokoll").checked) {
+    const lf = await basis.getFileHandle(`Protokoll_${stamp()}.csv`, { create: true });
+    const lw = await lf.createWritable(); await lw.write("\ufeff" + log.join("\r\n") + "\r\n"); await lw.close();
+  }
+  setStatus(`${ok} ${ok === 1 ? "Datei" : "Dateien"} gespeichert – je Person ein Ordner unter „Umbenannt“, die Originale liegen unter „Archiv“${fail ? `; ${fail} fehlgeschlagen` : ""}.${$("#protokoll").checked ? " Ein Protokoll liegt in „Umbenannt“." : ""}`, undefined, fail > 0);
 }
 
 /* Ohne Ordnerzugriff: jede fertige Datei einzeln in den Download-Ordner speichern –
@@ -2177,7 +2183,8 @@ async function applyDownload(sel, log, now) {
     log.push(csvLine([now, it.name, newName, it.type, it.nachname, it.vorname, it.manual.type ? "von Hand" : it.typeSure ? "sicher" : "unsicher", (it.manual.nachname || it.manual.vorname) ? "von Hand" : it.nameSrc, hint]));
     it.originalName = it.name; it.name = newName; it.status = "applied"; it.appliedText = "Im Download-Ordner"; renderRow(it);
   }
-  downloadBlob(`Protokoll_${stamp()}.csv`, new Blob(["\ufeff" + log.join("\r\n") + "\r\n"], { type: "text/csv" }));
+  if ($("#protokoll").checked)
+    downloadBlob(`Protokoll_${stamp()}.csv`, new Blob(["\ufeff" + log.join("\r\n") + "\r\n"], { type: "text/csv" }));
   setStatus(`${sel.length} Dateien im Download-Ordner gespeichert. Fragt der Browser, ob mehrere Dateien heruntergeladen werden dürfen, bitte zulassen.`);
 }
 
@@ -2264,6 +2271,8 @@ function init() {
   $("#eingang").onchange = () => state.items.forEach(updatePreview);
   $("#stempel").checked = store.get("stempel", "0") === "1";
   $("#stempel").onchange = () => store.set("stempel", $("#stempel").checked ? "1" : "0");
+  $("#protokoll").checked = store.get("protokoll", "0") === "1";
+  $("#protokoll").onchange = () => store.set("protokoll", $("#protokoll").checked ? "1" : "0");
   $("#all").onchange = (e) => setAllSelected(e.target.checked);
   $("#tball").onchange = (e) => setAllSelected(e.target.checked);
   $("#apply").onclick = apply;

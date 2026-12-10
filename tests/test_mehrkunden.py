@@ -39,10 +39,10 @@ async def main():
             P.check("Knopf Neue Dateien sichtbar", await pg.is_visible("#rescan"))
             await pg.click("#apply"); await pg.wait_for_function("!state.busy")
             fs = await pg.evaluate(LIST)
-            P.check("Erika-Unterordner", "Mustermann, Erika/Mustermann_Erika_KTA.pdf" in fs, sorted(fs))
-            P.check("Hans-Unterordner", "Mustermann, Hans/Mustermann_Hans_DRV.pdf" in fs, sorted(fs))
+            P.check("Erika-Unterordner", "Umbenannt/Mustermann, Erika/Mustermann_Erika_KTA.pdf" in fs, sorted(fs))
+            P.check("Hans-Unterordner", "Umbenannt/Mustermann, Hans/Mustermann_Hans_DRV.pdf" in fs, sorted(fs))
             P.check("Originale ins Archiv je Person", "Archiv/Mustermann, Erika/Scan_0002.pdf" in fs and "Scan_0002.pdf" not in fs, sorted(fs))
-            P.check("Protokoll im gewählten Ordner", any(k.startswith("Protokoll_") and "/" not in k for k in fs), sorted(fs))
+            P.check("Ohne Haken kein Protokoll", not any("Protokoll" in k for k in fs), sorted(fs))
 
             # B) Neue Dateien einlesen: erledigte Zeilen fliegen raus, nur die neue Datei kommt dazu
             await put(pg, ["Scan_0005.pdf"])
@@ -66,13 +66,15 @@ async def main():
             P.check("Stammordner bleibt verbunden", await pg.evaluate("state.dir !== null"))
             r = await pg.evaluate("state.items.map(i => ({ d: i.name, ex: !!i.extern }))")
             P.check("Zugezogene Datei ergänzt", any(x["d"] == "Mail_Anhang.pdf" and x["ex"] for x in r), r)
+            await pg.check("#protokoll")
             await pg.click("#apply"); await pg.wait_for_function("!state.busy")
             fs = await pg.evaluate(LIST)
-            P.check("Externe Datei im Stammordner", "Mustermann, Erika/Mustermann_Erika_KTA_2.pdf" in fs, sorted(fs))
+            P.check("Externe Datei im Stammordner", "Umbenannt/Mustermann, Erika/Mustermann_Erika_KTA_2.pdf" in fs, sorted(fs))
             P.check("Scan_0005 archiviert", any("Mustermann_Erika_KV" in k for k in fs) and "Archiv/Mustermann, Erika/Scan_0005.pdf" in fs, sorted(fs))
-            logs = sorted(k for k in fs if k.startswith("Protokoll_") and "/" not in k)
+            logs = sorted(k for k in fs if k.startswith("Umbenannt/Protokoll_"))
             logtxt = await pg.evaluate("""async (n) => { const d = await (await navigator.storage.getDirectory()).getDirectoryHandle('scans');
-                return await (await (await d.getFileHandle(n)).getFile()).text(); }""", logs[-1])
+                const u = await d.getDirectoryHandle('Umbenannt');
+                return await (await (await u.getFileHandle(n.split('/')[1])).getFile()).text(); }""", logs[-1])
             P.check("Hinweis im Protokoll", "Per Drag & Drop hinzugefügt" in logtxt)
 
             # C) Dateimodus: Einzel-Downloads, Person steht im Dateinamen

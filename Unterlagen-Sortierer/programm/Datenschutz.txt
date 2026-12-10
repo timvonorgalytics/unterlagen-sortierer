@@ -24,7 +24,7 @@ KEINE SPEICHERUNG VON PERSONENDATEN DURCH DAS PROGRAMM
   Dateinamen-Muster) - niemals Namen oder Inhalte.
 
 ALLE DATEIEN BLEIBEN BEIM KUNDEN
-  Umbenannte Dateien, Unterordner und das Protokoll-CSV entstehen
+  Umbenannte Dateien, Unterordner und das (optionale) Protokoll-CSV entstehen
   ausschließlich in dem Ordner, den die Anwenderin oder der
   Anwender selbst ausgewählt hat. Es wird nie etwas überschrieben
   und nie ein fremder Ordner verändert.

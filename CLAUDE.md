@@ -190,12 +190,13 @@ cachte sonst programm/*.js trotz Reload); gestartet über launch.json im ELTERN-
   `Archiv/<Person>/` (`originalWegraeumen`, auch von den normalen Kopien genutzt) und gilt als
   erledigt. Wurde ein Teil verworfen (`kinder.length !== splitInto`), bleibt es liegen; externe
   Quellen (kein `it.handle`) werden NIE angefasst.
-- **Speichern (EIN fester Weg, keine Modi):** Kopien nach `<Nachname, Vorname>/…` direkt im
-  gewählten Ordner (je Person ein Ordner fürs Ziehen in die eAkte, `personOrdner()`: Komma-Format
-  wie das Namensfeld), Originale unverändert nach `Archiv/<Nachname, Vorname>/` (seit 04.12.2026;
-  vorher umbenannt/ + verarbeitet/). Protokoll liegt im Stammordner.
+- **Speichern (EIN fester Weg, keine Modi):** Kopien nach `Umbenannt/<Nachname, Vorname>/…`
+  (je Person ein Ordner fürs Ziehen in die eAkte, `personOrdner()`: Komma-Format wie das
+  Namensfeld), Originale unverändert nach `Archiv/<Nachname, Vorname>/` (Stand 10.12.2026).
   Nie überschreiben (`uniqueName` hängt `_2` an, je Zielordner eigene Namensliste), Fremddateien
-  unberührt, immer `Protokoll_<Zeit>.csv` (UTF-8 mit BOM, Semikolon → Excel-tauglich). Ohne Ordnerzugriff: `applyDownload()` – Einzel-Downloads mit 300 ms Abstand,
+  unberührt. Protokoll `Protokoll_<Zeit>.csv` (UTF-8 mit BOM, Semikolon → Excel-tauglich) NUR
+  wenn Haken `#protokoll` („Protokoll ablegen“, Fußleiste, localStorage us.protokoll,
+  Standard AUS – Gruppenwunsch 10.12.2026) gesetzt ist; liegt in `Umbenannt/` bzw. als Download. Ohne Ordnerzugriff: `applyDownload()` – Einzel-Downloads mit 300 ms Abstand,
   Person steht im Dateinamen, Protokoll als eigener Download. KEIN ZIP (Tims Vorgabe).
 - **Mehrkunden/Dauerbetrieb:** Ohne Vorgabe wird der Name je Dokument erkannt → mehrere Personen in
   einem Durchlauf. „Neue Dateien einlesen“ (`rescanFolder()`): entfernt erledigte (applied) Zeilen,
