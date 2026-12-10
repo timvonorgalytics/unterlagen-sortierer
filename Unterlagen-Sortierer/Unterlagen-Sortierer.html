@@ -2358,7 +2358,7 @@ function init() {
   }
   if (!FS) {
     // Ordnerwahl geht trotzdem (Ersatzweg): nur das Speichern läuft dann über den Download-Ordner
-    setStatus("Hinweis: Dieser Browser kann Ordner nicht direkt bearbeiten – die umbenannten Dateien werden im Download-Ordner gespeichert.");
+    setStatus("Hinweis: In diesem Browser (z. B. Safari oder Firefox) landen die fertigen Dateien im Download-Ordner. Für die direkte Ablage in die Ordner „Umbenannt“ und „Archiv“ bitte dieselbe Adresse in Microsoft Edge oder Google Chrome öffnen.");
   }
   $("#tablewrap").classList.toggle("no-names", R.namenErkennen === false);
   $("#muster").value = store.get("muster", R.dateiname || "{Nachname}_{Vorname}_{Dokumenttyp}");
