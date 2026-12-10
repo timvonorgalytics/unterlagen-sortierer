@@ -183,6 +183,14 @@ cachte sonst programm/*.js trotz Reload); gestartet über launch.json im ELTERN-
   wenn < 2 markiert). Unten rechts bleibt NUR der Speichern-Knopf (Tims UX-Regel). Ebenso Tims
   Struktur-Regel (v1.4.0): Kopfzeile und Einmal-Einstellungen (Ordner, Eingang, Muster) scrollen
   weg, NUR die Werkzeugleiste pinnt; Datenschutz-Satz als Schild „100 % lokal“ mit title-Tooltip.
+  STARTBILDSCHIRM (Tims Wahl 10.12.2026, „Entwurf 1: Ablagefläche“): `#empty` ist eine große
+  gestrichelte Drop-Fläche mit Hero-Text (ohne Formate-Zeile, Formate stehen in der Hilfe), den
+  ECHTEN Knöpfen `#pick`/`#pickfiles` und dem Lokal-Satz; die Einstell-Zeile `#setup` ist erst
+  sichtbar, wenn Unterlagen geladen sind (render() toggelt sie) – dort heißen die Knöpfe
+  `#pick2`/`#pickfiles2` („Anderen Ordner wählen“/„Weitere Dateien“) und klicken die echten an.
+  Kopfzeile: Hilfe (umfassend: was/für wen/Formate/Browser), Datenschutz (`#dsdlg`: Prinzip +
+  DSGVO-Einordnung), Erkennungsregeln, Ansicht als Icon-Knopf (`.btn.icon`, Mond/Sonne via
+  applyTheme). Hilfe + LIESMICH + Datenschutz.txt bei Änderungen zusammen pflegen.
   Der Klick öffnet den ZUSAMMENFÜHREN-DIALOG `#mergedlg` (openMerge/renderMergeCards/
   updateMergeInfo/doMerge – KEIN confirm() mehr): Karten in Verbindungs-Reihenfolge (Drag &
   Drop), „weglassen“ je Karte (unter 2 → gesperrt), Namensfeld mit Vorschlag nach Muster

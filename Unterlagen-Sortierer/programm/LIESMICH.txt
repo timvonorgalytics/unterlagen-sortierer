@@ -18,7 +18,8 @@ STARTEN
   Doppelklick auf "Unterlagen-Sortierer.html" (die einzige Datei im
   obersten Ordner). Das Programm öffnet sich im Browser.
   Der Knopf "Hilfe" oben rechts zeigt diese Anleitung in Kurzform
-  direkt im Programm.
+  direkt im Programm; der Knopf "Datenschutz" daneben erklaert das
+  Prinzip (alles bleibt auf diesem Rechner) und die DSGVO-Einordnung.
 
   Öffnet sich dabei nicht Edge oder Chrome, liegen in diesem Ordner
   zwei Helfer: "Start mit Edge.bat" (Windows) bzw.
@@ -185,9 +186,9 @@ EINGANGSDATUM UND EINGANGSSTEMPEL
   bleiben unverändert; ein Protokoll (falls angehakt) vermerkt den Stempel.
 
 HELLE ODER DUNKLE ANSICHT
-  Das Programm startet passend zur Einstellung des Rechners. Der
-  Knopf oben rechts ("Dunkle Ansicht" / "Helle Ansicht") stellt um;
-  die Wahl bleibt für das nächste Mal erhalten.
+  Das Programm startet passend zur Einstellung des Rechners. Das
+  kleine Mond- bzw. Sonnen-Symbol oben rechts stellt um; die Wahl
+  bleibt für das nächste Mal erhalten.
 
 ERKENNUNGSREGELN ANSEHEN
   Der Knopf "Erkennungsregeln" oben rechts zeigt, an welchen
