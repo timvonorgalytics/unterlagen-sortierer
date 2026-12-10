@@ -346,6 +346,12 @@ dialog.help { width: min(760px, 94vw); }
   background: var(--accent); color: var(--accent-ink); border-radius: 50%; width: 22px; height: 22px; font-size: 13px; line-height: 22px;
 }
 .dlgfoot { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px 22px; border-top: 1px solid var(--line); }
+/* Begriff merken (Lernmodus): anklickbare Wörter */
+.lerntext { white-space: pre-wrap; line-height: 2; font-size: 14px; }
+.lerntext .tok { cursor: pointer; padding: 1px 2px; border-radius: 3px; }
+.lerntext .tok:hover { background: var(--line); }
+.lerntext .tok.sel { background: var(--brand); color: #fff; }
+#lerninfo { margin-right: auto; }
 .dlgfoot .dlginfo { flex: 1 1 300px; font-size: 13.5px; color: var(--muted); }
 
 @media (max-width: 900px) {
@@ -534,6 +540,10 @@ dialog.help { width: min(760px, 94vw); }
         DSGVO-konformen KI-Assistenten; die Aufträge sind in programm/regeln.js anpassbar.
         Im Teilen-Dialog sortiert „Sortier-Auftrag kopieren“ → Antwort → „KI-Antwort einfügen“
         durcheinander gescannte Seiten automatisch.</li>
+      <li><strong>Begriff merken</strong> (in der Vorschau): Wird ein Dokument falsch oder unsicher erkannt,
+        den richtigen Typ wählen und die verräterischen Wörter im Text anklicken. Die Begriffe landen in
+        „Begriffs-Vorschläge.csv“ im gewählten Ordner (nur Typ + Begriff, keine Namen) – daraus
+        verbessern die Key-User die Erkennungsregeln für alle.</li>
       <li><strong>Verdrehte Seiten</strong> erkennt das Programm von selbst und speichert die Kopie gerade;
         „Seite drehen“ korrigiert von Hand.</li>
       <li><strong>Eingang:</strong> Das Datum oben füllt den Baustein {Eingang} im Dateinamen; der Haken setzt
@@ -569,12 +579,30 @@ dialog.help { width: min(760px, 94vw); }
   </div>
 </dialog>
 
+<dialog class="split" id="lerndlg" aria-label="Begriff merken">
+  <div class="dlghead"><h2>Begriff merken</h2>
+    <label style="margin-left:auto">Dokumenttyp:&nbsp;<select id="lerntyp"></select></label>
+  </div>
+  <div class="dlgbody">
+    <p class="hint">Welche Wörter verraten diesen Dokumenttyp? Einfach anklicken – nebeneinander
+      angeklickte Wörter werden zu EINER Wortgruppe. Bitte nur allgemeine Begriffe wählen
+      (Überschriften, Formularwörter), keine Namen oder persönlichen Angaben. Die Begriffe werden
+      in „Begriffs-Vorschläge.csv“ gesammelt; die Key-User übernehmen sie in die Erkennungsregeln.</p>
+    <div class="lerntext" id="lerntext"></div>
+  </div>
+  <div class="dlgfoot"><span class="hint" id="lerninfo"></span>
+    <button class="btn" id="lerncancel">Abbrechen</button>
+    <button class="btn primary" id="lernok" disabled>Merken</button>
+  </div>
+</dialog>
+
 <div class="pv hidden" id="preview">
   <div class="pvbox">
     <div class="pvhead">
       <span class="pvtitle" id="pvtitle"></span>
       <button class="btn" id="pvcopy">Text kopieren</button>
       <button class="btn" id="pvrot" title="Seite um 90 Grad drehen – die Drehung wird beim Speichern übernommen">Seite drehen</button>
+      <button class="btn" id="pvlearn" title="Begriffe markieren, die diesen Dokumenttyp verraten – sie werden für die Pflege der Erkennungsregeln gesammelt">Begriff merken …</button>
       <button class="btn" id="pvext">In neuem Fenster öffnen</button>
       <button class="btn" id="pvclose">Schließen</button>
     </div>
@@ -2188,6 +2216,75 @@ async function applyDownload(sel, log, now) {
   setStatus(`${sel.length} Dateien im Download-Ordner gespeichert. Fragt der Browser, ob mehrere Dateien heruntergeladen werden dürfen, bitte zulassen.`);
 }
 
+/* ---------- Begriff merken (Lernmodus): Begriffe für die Regel-Pflege sammeln ----------
+   Gesammelt wird NUR Zeitpunkt + Dokumenttyp + Begriff (keine Namen, keine Inhalte) in
+   „Begriffs-Vorschläge.csv“ im gewählten Ordner (ohne Ordner: als Download). Die Key-User
+   übernehmen die Begriffe gesammelt in programm/regeln.js. */
+function openLearn() {
+  const it = pv.it; if (!it) return;
+  const sel = $("#lerntyp"); sel.innerHTML = "";
+  for (const t of [...[...TYPES].sort((a, b) => a.localeCompare(b, "de")), UNKNOWN]) {
+    const o = document.createElement("option"); o.value = o.textContent = t; sel.appendChild(o);
+  }
+  sel.value = it.type || UNKNOWN;
+  const text = (fullText(it) || "").trim().slice(0, 20000);
+  const box = $("#lerntext"); box.innerHTML = "";
+  if (!text) box.textContent = "(kein Text erkannt)";
+  else for (const part of text.split(/(\s+)/)) {
+    if (!part) continue;
+    if (/^\s+$/.test(part)) { box.appendChild(document.createTextNode(part)); continue; }
+    const sp = document.createElement("span"); sp.className = "tok"; sp.textContent = part;
+    sp.onclick = () => { sp.classList.toggle("sel"); updateLearn(); };
+    box.appendChild(sp);
+  }
+  updateLearn();
+  $("#lerndlg").showModal();
+}
+function gewaehlteBegriffe() {
+  // nebeneinander angeklickte Wörter ergeben EINE Wortgruppe; Satzzeichen an den Rändern fallen weg
+  const out = []; let lauf = [];
+  for (const n of $("#lerntext").childNodes) {
+    const tok = n.nodeType === 1 && n.classList.contains("tok");
+    if (tok && n.classList.contains("sel"))
+      lauf.push(n.textContent.replace(/^[^0-9A-Za-zÄÖÜäöüß]+|[^0-9A-Za-zÄÖÜäöüß]+$/g, ""));
+    else if (tok && lauf.length) { out.push(lauf.join(" ")); lauf = []; }
+  }
+  if (lauf.length) out.push(lauf.join(" "));
+  return out.map((b) => b.trim()).filter((b) => b.length >= 2);
+}
+function updateLearn() {
+  const n = gewaehlteBegriffe().length;
+  $("#lerninfo").textContent = n ? `${n} ${n === 1 ? "Begriff" : "Begriffe"} gewählt` : "Noch kein Begriff gewählt";
+  $("#lernok").disabled = !n;
+}
+async function saveLearn() {
+  const begriffe = gewaehlteBegriffe(); if (!begriffe.length) return;
+  const typ = $("#lerntyp").value;
+  const zeit = new Date().toLocaleString("de-DE");
+  const zeilen = begriffe.map((b) => csvLine([zeit, typ, b]));
+  const kopf = csvLine(["Zeitpunkt", "Dokumenttyp", "Begriff"]);
+  const name = "Begriffs-Vorschläge.csv";
+  try {
+    if (state.dir) {
+      // fortschreiben: bestehende Sammlung lesen und die neuen Zeilen anhängen
+      let alt = "";
+      try { alt = await (await (await state.dir.getFileHandle(name)).getFile()).text(); } catch {}
+      const fh = await state.dir.getFileHandle(name, { create: true });
+      const w = await fh.createWritable();
+      await w.write(alt ? alt.replace(/[\r\n]*$/, "\r\n") + zeilen.join("\r\n") + "\r\n"
+                        : "\ufeff" + kopf + "\r\n" + zeilen.join("\r\n") + "\r\n");
+      await w.close();
+      setStatus(`${begriffe.length} ${begriffe.length === 1 ? "Begriff" : "Begriffe"} für „${typ}“ gemerkt – Sammlung „${name}“ liegt im gewählten Ordner.`);
+    } else {
+      downloadBlob(name, new Blob(["\ufeff" + kopf + "\r\n" + zeilen.join("\r\n") + "\r\n"], { type: "text/csv" }));
+      setStatus(`${begriffe.length} ${begriffe.length === 1 ? "Begriff" : "Begriffe"} für „${typ}“ gemerkt – „${name}“ liegt im Download-Ordner.`);
+    }
+    $("#lerndlg").close();
+  } catch (e) {
+    console.error(e); setStatus("Die Begriffe konnten nicht gespeichert werden: " + (e && e.message || e), undefined, true);
+  }
+}
+
 /* ---------- Start ---------- */
 function applyBrand() {
   const M = window.MARKE; if (!M) return;
@@ -2391,9 +2488,13 @@ function init() {
     extUrl = URL.createObjectURL(f);
     window.open(extUrl, "_blank");
   };
+  $("#pvlearn").onclick = openLearn;
+  $("#lernok").onclick = saveLearn;
+  $("#lerncancel").onclick = () => $("#lerndlg").close();
   // Tastatur in der Vorschau: Esc schließt, ←/→ blättern Seiten, ↑/↓ wechseln das Dokument
   addEventListener("keydown", (e) => {
     if (!pv.it) return;
+    if ($("#lerndlg").open) return;   // Esc/Pfeile gelten erst wieder, wenn „Begriff merken“ zu ist
     if (e.key === "Escape") { closePreview(); return; }
     if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) return;
     e.preventDefault();

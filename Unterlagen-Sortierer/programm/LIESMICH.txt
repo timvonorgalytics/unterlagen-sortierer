@@ -198,6 +198,18 @@ ERKENNUNGSREGELN ANSEHEN
 AUSPROBIEREN
   Im Ordner programm\Beispiel-Scans liegen fiktive Testunterlagen.
 
+BEGRIFF MERKEN (ERKENNUNG VERBESSERN)
+  Wird ein Dokument falsch oder unsicher erkannt: In der Vorschau
+  "Begriff merken ..." klicken, den richtigen Dokumenttyp wählen und
+  die Wörter anklicken, die den Typ verraten (nebeneinander
+  angeklickte Wörter werden zu einer Wortgruppe). Bitte nur
+  allgemeine Begriffe wählen, keine Namen. Gesammelt wird nur
+  Zeitpunkt + Dokumenttyp + Begriff in der Datei
+  "Begriffs-Vorschläge.csv" im gewählten Ordner (ohne Ordnerzugriff:
+  im Download-Ordner). Die Key-User übernehmen die gesammelten
+  Begriffe regelmäßig in programm\regeln.js - so wird die
+  Erkennung für alle besser.
+
 WENN ETWAS NICHT KLAPPT
   - Falscher Browser öffnet sich: die Start-Helfer in diesem Ordner
     verwenden (siehe STARTEN).

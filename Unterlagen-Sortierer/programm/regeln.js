@@ -13,6 +13,11 @@
 //  zählt er 1,5-fach.
 // =====================================================================
 
+// BEGRIFFS-VORSCHLÄGE AUS DER PRAXIS: Die Kolleginnen sammeln über
+// "Begriff merken ..." (Dokument-Vorschau) Begriffe je Dokumenttyp in der Datei
+// "Begriffs-Vorschläge.csv" (liegt im jeweiligen Scan-Ordner). Diese CSVs regelmäßig
+// einsammeln, Begriffe sichten und hier bei den passenden Typen unter stark/schwach
+// eintragen. Achtung: Ein stark-Begriff, der bei ZWEI Typen steht, macht beide unsicher.
 window.REGELN = {
 
   // Platzhalter: {Nachname} {Vorname} {Dokumenttyp} {Datum} {Eingang} {Original}

@@ -125,6 +125,13 @@ cachte sonst programm/*.js trotz Reload); gestartet über launch.json im ELTERN-
   = ein „Prüfen“-Knopf (Abwärtskompatibilität für Kunden-regeln.js). `.pvbox` hat FESTE Höhe
   (min(92vh, 1000px), overflow hidden, `.pvbody` flex 1 1 0 + img max-height 100 %) –
   nicht auf max-height zurückbauen, sonst überlappt das Bild die KI-Zeile oder kollabiert.
+- **Begriff merken (Lernmodus, 10.12.2026):** Knopf `#pvlearn` in der Vorschau → Dialog
+  `#lerndlg` (`openLearn()`): Typ-Select (alphabetisch), Seitentext als klickbare `.tok`-Spans;
+  nebeneinander gewählte Wörter werden in `gewaehlteBegriffe()` zu EINER Wortgruppe
+  (Satzzeichen an den Rändern fallen weg). `saveLearn()` schreibt NUR Zeitpunkt+Typ+Begriff
+  fortlaufend in `Begriffs-Vorschläge.csv` im Stammordner (ohne Ordner: Download) – nie
+  Namen/Inhalte (Regel 2). Key-User pflegen die CSVs in regeln.js ein (Hinweis dort im Kopf).
+  Vorschau-Tastatur pausiert, solange der Dialog offen ist (`$("#lerndlg").open`).
 - **findName (Reihenfolge):** Formularfelder
   („Name, Vorname:“; „Familienname/Nachname“ und „Vorname(n)“ auch mit Wert in der NÄCHSTEN Zeile
   (Formular-Tabellen) und mit zwei Vornamen; beschriftete Voll-Namen-Felder Mieter(in)/Patient(in)/

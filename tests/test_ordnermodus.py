@@ -144,6 +144,27 @@ async def main():
             P.check("Kopie im Speicherordner je Person", "Umbenannt/Mustermann, Erika/Mustermann_Erika_Antrag.pdf" in fsz, sorted(fsz))
             P.check("Kein Archiv (Original liegt außerhalb)", not any(k.startswith("Archiv/") for k in fsz), sorted(fsz))
             P.check("Protokoll im Speicherordner", any(k.startswith("Umbenannt/Protokoll_") for k in fsz))
+            # Begriff merken (Lernmodus): Begriffe landen in Begriffs-Vorschläge.csv im Ordner
+            await pg.click("button.thumbbox")
+            await pg.wait_for_selector("#pvlearn", state="visible")
+            await pg.click("#pvlearn")
+            await pg.wait_for_function("document.querySelector('#lerndlg').open")
+            P.check("Lernmodus: Typ vorbelegt", await pg.evaluate("$('#lerntyp').value === (pv.it.type || UNKNOWN)"))
+            await pg.evaluate("[...document.querySelectorAll('#lerntext .tok')].slice(0, 2).forEach(t => t.click())")
+            P.check("Nebeneinander = eine Wortgruppe", await pg.evaluate("gewaehlteBegriffe().length") == 1,
+                    await pg.evaluate("gewaehlteBegriffe()"))
+            await pg.click("#lernok")
+            await pg.wait_for_function("!document.querySelector('#lerndlg').open")
+            fsv = await pg.evaluate(LIST, "ziel")
+            P.check("Begriffs-Vorschläge.csv im Ordner", "Begriffs-Vorschläge.csv" in fsv, sorted(fsv))
+            # zweites Merken hängt an statt zu überschreiben
+            await pg.click("#pvlearn"); await pg.wait_for_function("document.querySelector('#lerndlg').open")
+            await pg.evaluate("[...document.querySelectorAll('#lerntext .tok')].slice(3, 4).forEach(t => t.click())")
+            await pg.click("#lernok"); await pg.wait_for_function("!document.querySelector('#lerndlg').open")
+            csv = await pg.evaluate("""async () => { const d = await (await navigator.storage.getDirectory()).getDirectoryHandle('ziel');
+                return await (await (await d.getFileHandle('Begriffs-Vorschläge.csv')).getFile()).text(); }""")
+            P.check("CSV: Kopfzeile + 2 Einträge angehängt", csv.lstrip("\ufeff").startswith('"Zeitpunkt"')
+                    and len([z for z in csv.strip().splitlines() if z]) == 3, csv[:200])
             P.check("Keine JS-Fehler", not errs, errs[:3])
             await b.close()
     finally:
